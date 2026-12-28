@@ -35,10 +35,12 @@ class DynamicalSystems(_ABC):
 
     @property
     def t_seq(self):
+        """Recorded times, one for each state in ``u_seq``."""
         return _np.array(self._t_seq)
 
     @property
     def u_seq(self):
+        """Recorded trajectory in phase space, ordered by sampling step."""
         return _np.array(self._u_seq)
 
     @classmethod
@@ -72,44 +74,116 @@ class DynamicalSystems(_ABC):
     def parameter(self):
         """set parameter for equation"""
 
-    def reset_u_seq(self):
-        """Clear saved times and states without changing the current state."""
+    def clear_trajectory(self):
+        """Clear both recorded sequences while keeping the current t and u."""
         self._t_seq.clear()
         self._u_seq.clear()
 
-    def settle_on_attractor(self, t0=None, u0=None,
-                            *, T_0=5000, notsave=True, **params):
-        """Reset time only when discarding the transient and t0 is omitted."""
+    def reset_u_seq(self):
+        """Compatibility alias for :meth:`clear_trajectory`."""
+        self.clear_trajectory()
+
+    def settle_on_attractor(self, t0=None, u0=None, *, T_0=5000,
+                            record_trajectory=None, **params):
+        """Advance through the transient from a given or random state.
+
+        Parameters
+        ----------
+        t0 : float, optional
+            Initial time. If omitted, start at zero and reset time to zero
+            after discarding the transient.
+        u0 : array_like, optional
+            Initial state. If omitted, generate a random state.
+        T_0 : int, default=5000
+            Number of transient steps.
+        record_trajectory : bool, optional
+            Append transient samples to the trajectory. By default, discard
+            the transient and clear any previously recorded samples.
+        **params
+            Step options such as ``h``. The legacy ``notsave`` option has the
+            opposite meaning of ``record_trajectory``.
+
+        Returns
+        -------
+        TU
+            Time and state after the transient.
+        """
+        if record_trajectory is None:
+            record_trajectory = not params.pop('notsave', True)
+        elif 'notsave' in params or 'save' in params:
+            raise TypeError("Use record_trajectory without notsave or save")
+
         self.u = self.make_inital() if u0 is None else u0
         self.t = t0 or 0
 
-        if notsave:
-            params['save'] = False
+        save = params.pop('save', True)
+        params['record_trajectory'] = record_trajectory and save
 
         for _ in range(T_0):
             self.solve(*self.internal_state, **params)
 
-        if notsave:
-            self.reset_u_seq()
+        if not record_trajectory:
+            self.clear_trajectory()
             if t0 is None:
                 self.t = 0
 
         return self.internal_state
 
-    def solve(self, *args, save=True, **kwargs):
+    def solve(self, *args, record_trajectory=None, **kwargs):
+        """Advance one step and return the updated time and state.
+
+        Parameters
+        ----------
+        *args
+            Starting time and state, typically ``*model.internal_state``.
+        record_trajectory : bool, optional
+            Append the new time and state to the trajectory (default True).
+            Pass False to advance without changing the recorded samples.
+        **kwargs
+            Step options such as ``h``. The legacy ``save`` keyword is also
+            accepted when ``record_trajectory`` is omitted.
+
+        Returns
+        -------
+        TU
+            Time and state after the step.
+        """
+        if record_trajectory is None:
+            record_trajectory = kwargs.pop('save', True)
+        elif 'save' in kwargs:
+            raise TypeError("Use record_trajectory without save")
+
         if self._step_size is not None:
             kwargs.setdefault('h', self._step_size)
         tu = self._solve(*args, **kwargs)
 
-        if save:
+        if record_trajectory:
             self._u_seq.append(_np.copy(tu.u))
             self._t_seq.append(tu.t)
 
         return tu
 
-    def solve_n_times(self, n):
+    def solve_n_times(self, n, *, record_trajectory=True):
+        """Advance from the current state and return the recorded trajectory.
+
+        Parameters
+        ----------
+        n : int
+            Number of steps.
+        record_trajectory : bool, default=True
+            Append each step to the trajectory. If False, the system still
+            advances and the returned sequences contain only prior samples.
+
+        Returns
+        -------
+        t_seq : numpy.ndarray
+            All recorded times.
+        u_seq : numpy.ndarray
+            Corresponding states, including any previously recorded steps.
+        """
         for _ in range(n):
-            self.solve(*self.internal_state)
+            self.solve(*self.internal_state,
+                       record_trajectory=record_trajectory)
         return self.t_seq, self.u_seq
 
     def __call__(self, t, u):

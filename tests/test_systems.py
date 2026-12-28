@@ -11,7 +11,7 @@ class TestHistory(unittest.TestCase):
 
     def test_reset_clears_both_histories_and_preserves_current_state(self):
         self.model.solve_n_times(2)
-        self.model.reset_u_seq()
+        self.model.clear_trajectory()
 
         self.assertEqual(len(self.model.t_seq), 0)
         self.assertEqual(len(self.model.u_seq), 0)
@@ -79,7 +79,7 @@ class TestTransientTime(unittest.TestCase):
     def test_saved_transient_continues_from_last_time(self):
         model = Logistic()
         state = model.settle_on_attractor(
-            u0=np.array([0.2]), T_0=2, notsave=False
+            u0=np.array([0.2]), T_0=2, record_trajectory=True
         )
         self.assertEqual(state.t, 2)
         times, _ = model.solve_n_times(1)
@@ -94,7 +94,7 @@ class TestTransientTime(unittest.TestCase):
 
     def test_saved_transient_preserves_fractional_time(self):
         model = Lorenz()
-        model.settle_on_attractor(u0=np.ones(3), T_0=2, notsave=False)
+        model.settle_on_attractor(u0=np.ones(3), T_0=2, record_trajectory=True)
         times, _ = model.solve_n_times(1)
         np.testing.assert_allclose(times, [0.01, 0.02, 0.03])
 
@@ -116,9 +116,51 @@ class TestTransientStorage(unittest.TestCase):
         for cls, u0 in [(Logistic, np.array([0.2])), (Lorenz, np.ones(3))]:
             with self.subTest(model=cls):
                 saved, discarded = cls(), cls()
-                saved.settle_on_attractor(t0=0, u0=u0, T_0=5, notsave=False)
+                saved.settle_on_attractor(
+                    t0=0, u0=u0, T_0=5, record_trajectory=True
+                )
                 discarded.settle_on_attractor(t0=0, u0=u0, T_0=5)
                 self.assertEqual(len(saved.u_seq), 5)
                 self.assertEqual(len(discarded.u_seq), 0)
                 self.assertEqual(discarded.t, saved.t)
                 np.testing.assert_array_equal(discarded.u, saved.u)
+
+
+class TestTrajectoryRecording(unittest.TestCase):
+    def setUp(self):
+        self.model = Logistic(u=np.array([0.2]))
+
+    def test_unrecorded_step_still_advances_state(self):
+        state = self.model.solve(*self.model.internal_state,
+                                 record_trajectory=False)
+        self.assertEqual(state.t, 1)
+        np.testing.assert_allclose(state.u, [0.64])
+        self.assertEqual(len(self.model.t_seq), 0)
+        self.assertEqual(len(self.model.u_seq), 0)
+
+    def test_pause_and_resume_recording(self):
+        self.model.solve_n_times(1)
+        times, states = self.model.solve_n_times(2, record_trajectory=False)
+        np.testing.assert_array_equal(times, [1])
+        np.testing.assert_allclose(states, [[0.64]])
+        self.assertEqual(self.model.t, 3)
+        self.model.solve_n_times(1)
+        np.testing.assert_array_equal(self.model.t_seq, [1, 4])
+
+    def test_old_names_still_work(self):
+        self.model.settle_on_attractor(u0=self.model.u, T_0=2, notsave=False)
+        self.model.solve(*self.model.internal_state, save=False)
+        np.testing.assert_array_equal(self.model.t_seq, [1, 2])
+        self.model.reset_u_seq()
+        self.assertEqual(len(self.model.t_seq), 0)
+        self.assertEqual(len(self.model.u_seq), 0)
+
+    def test_mixed_names_fail_before_changing_state(self):
+        with self.assertRaises(TypeError):
+            self.model.solve(*self.model.internal_state,
+                             record_trajectory=True, save=False)
+        with self.assertRaises(TypeError):
+            self.model.settle_on_attractor(record_trajectory=True,
+                                           notsave=True, T_0=1)
+        self.assertEqual(self.model.t, 0)
+        np.testing.assert_array_equal(self.model.u, [0.2])
