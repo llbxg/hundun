@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from hundun.equations import Logistic
+from hundun.equations import Logistic, Lorenz
 
 
 class TestHistory(unittest.TestCase):
@@ -52,3 +52,24 @@ class TestInitialization(unittest.TestCase):
         )
         self.assertEqual(calls, [3.0])
         np.testing.assert_allclose(model.u, [0.75])
+
+
+class TestStepSize(unittest.TestCase):
+    def test_get_u_seq_uses_same_step_after_transient(self):
+        u0 = np.array([1., 2., 3.])
+        model = Lorenz(u=u0)
+        expected = [model.solve(*model.internal_state, h=0.05).u
+                    for _ in range(3)]
+        actual = Lorenz.get_u_seq(2, u0=u0, h=0.05, T_0=1)
+        np.testing.assert_allclose(actual, expected[1:])
+
+    def test_discrete_default_step_is_one_during_transient(self):
+        model = Logistic.on_attractor(t0=0, u0=np.array([0.2]), T_0=2)
+        times, _ = model.solve_n_times(2)
+        np.testing.assert_array_equal(times, [3, 4])
+
+    def test_explicit_step_overrides_default_for_one_call(self):
+        model = Lorenz.on_attractor(u0=np.ones(3), h=0.02, T_0=0)
+        model.solve(*model.internal_state, h=0.005)
+        times, _ = model.solve_n_times(2)
+        np.testing.assert_allclose(times, [0.005, 0.025, 0.045])

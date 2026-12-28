@@ -23,6 +23,7 @@ class DynamicalSystems(_ABC):
         self.u = u if u is not None else _np.zeros(self.dim)
 
         self._t_seq, self._u_seq = [], []
+        self._step_size = None
 
     @property
     def inf(self):
@@ -41,9 +42,11 @@ class DynamicalSystems(_ABC):
         return _np.array(self._u_seq)
 
     @classmethod
-    def on_attractor(cls, t0=None, u0=None, h=0.01, *, T_0=5000, **params):
+    def on_attractor(cls, t0=None, u0=None, h=None, *, T_0=5000, **params):
+        """Use h for both transient and subsequent steps, if supplied."""
         c = cls(t0, u0, **params)
-        c.settle_on_attractor(t0, u0, h=h, T_0=T_0)
+        c._step_size = h
+        c.settle_on_attractor(t0, u0, T_0=T_0)
         return c
 
     @classmethod
@@ -93,6 +96,8 @@ class DynamicalSystems(_ABC):
         return self.internal_state
 
     def solve(self, *args, **kwargs):
+        if self._step_size is not None:
+            kwargs.setdefault('h', self._step_size)
         tu = self._solve(*args, **kwargs)
 
         if kwargs.get('save', True):
