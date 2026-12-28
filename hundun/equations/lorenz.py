@@ -16,6 +16,8 @@ class Lorenz(_Differential):
         Initial time. Defaults to zero.
     u : ndarray of shape (3,), optional
         Initial state. The default is the origin, a stationary point.
+    h : float, optional
+        Integration step size. Defaults to 0.01.
     s : float, optional
         Parameter :math:`\sigma`. Defaults to 10.
     r : float, optional

@@ -3,6 +3,7 @@ import unittest
 import numpy as np
 
 from hundun.equations import Logistic, Lorenz
+from hundun.systems._solver import Runge2
 
 
 class TestHistory(unittest.TestCase):
@@ -55,6 +56,54 @@ class TestInitialization(unittest.TestCase):
 
 
 class TestStepSize(unittest.TestCase):
+    def test_changing_step_size_is_local_to_one_instance(self):
+        first = Lorenz()
+        second = Lorenz()
+        first.h = 0.05
+        self.assertEqual(first.h, 0.05)
+        self.assertEqual(second.h, 0.01)
+        self.assertEqual(Lorenz().h, 0.01)
+
+    def test_step_defaults_and_assignment(self):
+        self.assertEqual(Logistic().h, 1)
+        self.assertEqual(Lorenz().h, 0.01)
+        model = Lorenz(u=np.ones(3), h=0.02)
+        model.solve_n_times(1)
+        model.h = 0.03
+        model.solve_n_times(1)
+        np.testing.assert_allclose(model.t_seq, [0.02, 0.05])
+
+    def test_custom_solver_and_rhs_use_the_same_step_as_the_clock(self):
+        model = Lorenz(h=0.2)
+        state = model.solve(2, np.ones(3), h=0.5, solver=Runge2,
+                            f=lambda t, u: u)
+        np.testing.assert_allclose(state.u, np.full(3, 1.625))
+        self.assertEqual(state.t, 2.5)
+        self.assertEqual(model.h, 0.2)
+
+    def test_solver_step_mismatch_does_not_advance_system(self):
+        class HalfStep(Runge2):
+            def __call__(self, t, u):
+                self.h /= 2
+                return super().__call__(t, u)
+
+        model = Lorenz(u=np.ones(3))
+        with self.assertRaisesRegex(ValueError, "step size"):
+            model.solve(*model.internal_state, solver=HalfStep)
+        self.assertEqual(model.t, 0)
+        np.testing.assert_array_equal(model.u, np.ones(3))
+        self.assertEqual(len(model.t_seq), 0)
+
+    def test_solving_state_alone_does_not_mutate_system(self):
+        for cls, u in [(Logistic, [0.25]), (Lorenz, [1., 2., 3.])]:
+            with self.subTest(model=cls):
+                model = cls(u=np.array(u))
+                next_u = model._solve(0, model.u, h=model.h)
+                self.assertEqual(model.t, 0)
+                np.testing.assert_array_equal(model.u, u)
+                result = model.solve(*model.internal_state)
+                np.testing.assert_array_equal(next_u, result.u)
+
     def test_get_u_seq_uses_same_step_after_transient(self):
         u0 = np.array([1., 2., 3.])
         model = Lorenz(u=u0)

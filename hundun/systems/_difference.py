@@ -1,11 +1,53 @@
 from ._systems import DynamicalSystems as _DynamicalSystems
-from ._tu import TU as _TU
 
 
 class Difference(_DynamicalSystems):
+    r"""Base class for discrete dynamical systems.
 
-    def _solve(self, t, u, *, h=1, **params):
-        self.u = self(t, u, **params)
-        self.t = t+h
+    Each call to :meth:`~hundun.systems.DynamicalSystems.solve` applies
+    the map once at the current time and then advances the clock.
 
-        return _TU(self.t, self.u)
+    .. math::
+
+        \mathbf{u}_{n+1} = f(t_n, \mathbf{u}_n),
+        \qquad t_{n+1} = t_n + 1.
+
+    Here ``t`` counts iterations. Each step advances the index
+    by one, including steps in the transient. To express a sampling
+    interval in physical units, scale the recorded indices separately.
+
+    Parameters
+    ----------
+    t : int, optional
+        Initial iteration index. Defaults to zero.
+    u : numpy.ndarray of shape (D,), optional
+        Initial state. Defaults to the zero vector.
+    h : int, optional
+        Fixed at 1. Other values raise ValueError.
+    **params
+        Parameters of the map.
+
+    Notes
+    -----
+    To define a map, implement ``parameter`` to set ``self.dim`` and any
+    model parameters. Implement ``equation(t, u)`` to return the next state.
+
+    Examples
+    --------
+    Iterate the Hénon map twice starting at index 1.
+
+    >>> import numpy as np
+    >>> from hundun.equations import Henon
+    >>> model = Henon(t=1, u=np.array([0.5, 0.25]))
+    >>> indices, states = model.solve_n_times(2)
+    >>> indices.tolist()
+    [2, 3]
+    >>> states.round(3).tolist()
+    [[0.9, 0.15], [0.016, 0.27]]
+    """
+
+    _default_h = 1
+    _fixed_step = True
+
+    def _solve(self, t, u, *, h, **params):
+        return self(t, u, **params)

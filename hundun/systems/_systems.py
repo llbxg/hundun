@@ -1,6 +1,7 @@
 # 力学系(dynamical systems)
 
 from abc import ABC as _ABC, abstractmethod as _abstractmethod
+from typing import ClassVar as _ClassVar
 
 import numpy as _np
 
@@ -16,6 +17,8 @@ class DynamicalSystems(_ABC):
         Initial time. Defaults to zero.
     u : numpy.ndarray of shape (D,), optional
         Initial state. Defaults to the zero vector.
+    h : float, optional
+        Step size. Discrete maps require 1. Continuous systems default to 0.01.
     **params
         Model parameters passed to :meth:`parameter`.
 
@@ -27,6 +30,12 @@ class DynamicalSystems(_ABC):
         Current time.
     u : numpy.ndarray
         Current state vector for vector-valued input.
+
+    Notes
+    -----
+    Direct subclasses define ``_default_h`` and ``_fixed_step`` to specify
+    the initial step size and whether it can change. Models derived from
+    Difference or Differential inherit these settings.
 
     Examples
     --------
@@ -46,7 +55,11 @@ class DynamicalSystems(_ABC):
     (2, 0)
     """
 
-    def __init__(self, t=None, u=None, **params):
+    _default_h: _ClassVar[float]
+    _fixed_step: _ClassVar[bool]
+
+    def __init__(self, t=None, u=None, *, h=None, **params):
+        self.h = self._default_h if h is None else h
         self.dim = 0
         self.parameter(**params)
 
@@ -60,7 +73,24 @@ class DynamicalSystems(_ABC):
         self.u = u if u is not None else _np.zeros(self.dim)
 
         self._t_seq, self._u_seq = [], []
-        self._step_size = None
+
+    def _resolve_step(self, h):
+        if h is None:
+            return self.h
+        if self._fixed_step:
+            if h != self._default_h:
+                raise ValueError(f"This system requires h={self._default_h}")
+            return self._default_h
+        return h
+
+    @property
+    def h(self):
+        """Current step size. Discrete maps always advance by one iteration."""
+        return self._h
+
+    @h.setter
+    def h(self, value):
+        self._h = self._resolve_step(value)
 
     @property
     def inf(self):
@@ -99,8 +129,7 @@ class DynamicalSystems(_ABC):
         u0 : numpy.ndarray, optional
             Starting state. Defaults to a random draw from :meth:`make_inital`.
         h : float, optional
-            Step size during and after the transient. Defaults to 1 for
-            discrete maps and 0.01 for continuous systems.
+            Step size for the transient and subsequent steps.
         T_0 : int, default=5000
             Number of steps to discard. Convergence is not checked.
         **params
@@ -111,8 +140,7 @@ class DynamicalSystems(_ABC):
         DynamicalSystems
             Instance of the calling class with an empty trajectory.
         """
-        c = cls(t0, u0, **params)
-        c._step_size = h
+        c = cls(t0, u0, h=h, **params)
         c.settle_on_attractor(t0, u0, T_0=T_0)
         return c
 
@@ -219,7 +247,7 @@ class DynamicalSystems(_ABC):
         self.clear_trajectory()
 
     def settle_on_attractor(self, t0=None, u0=None, *, T_0=5000,
-                            record_trajectory=None, **params):
+                            h=None, record_trajectory=None, **params):
         """Advance through the transient from a given or random state.
 
         Parameters
@@ -231,11 +259,13 @@ class DynamicalSystems(_ABC):
             Initial state. If omitted, generate a random state.
         T_0 : int, default=5000
             Number of transient steps.
+        h : float, optional
+            Override the step size for the transient only.
         record_trajectory : bool, optional
             Append transient samples to the trajectory. By default, discard
             the transient and clear any previously recorded samples.
         **params
-            Step options such as ``h``. The legacy ``notsave`` option has the
+            Step options. The legacy ``notsave`` option has the
             opposite meaning of ``record_trajectory``.
 
         Returns
@@ -248,6 +278,7 @@ class DynamicalSystems(_ABC):
         elif 'notsave' in params or 'save' in params:
             raise TypeError("Use record_trajectory without notsave or save")
 
+        h = self._resolve_step(h)
         self.u = self.make_inital() if u0 is None else u0
         self.t = t0 or 0
 
@@ -255,7 +286,7 @@ class DynamicalSystems(_ABC):
         params['record_trajectory'] = record_trajectory and save
 
         for _ in range(T_0):
-            self.solve(*self.internal_state, **params)
+            self.solve(*self.internal_state, h=h, **params)
 
         if not record_trajectory:
             self.clear_trajectory()
@@ -264,18 +295,23 @@ class DynamicalSystems(_ABC):
 
         return self.internal_state
 
-    def solve(self, *args, record_trajectory=None, **kwargs):
+    def solve(self, t, u, *, h=None, record_trajectory=None, **kwargs):
         """Advance one step and return the updated time and state.
 
         Parameters
         ----------
-        *args
-            Starting time and state, typically ``*model.internal_state``.
+        t : float
+            Starting time or iteration index.
+        u : numpy.ndarray
+            Starting state. Pass ``*model.internal_state`` to continue.
+        h : float, optional
+            Override the step size for this step only. Discrete maps
+            require a unit step.
         record_trajectory : bool, optional
             Append the new time and state to the trajectory (default True).
             Pass False to advance without changing the recorded samples.
         **kwargs
-            Step options such as ``h``. The legacy ``save`` keyword is also
+            Step options. The legacy ``save`` keyword is also
             accepted when ``record_trajectory`` is omitted.
 
         Returns
@@ -288,9 +324,10 @@ class DynamicalSystems(_ABC):
         elif 'save' in kwargs:
             raise TypeError("Use record_trajectory without save")
 
-        if self._step_size is not None:
-            kwargs.setdefault('h', self._step_size)
-        tu = self._solve(*args, **kwargs)
+        h = self._resolve_step(h)
+        next_u = self._solve(t, u, h=h, **kwargs)
+        self.t, self.u = t + h, next_u
+        tu = self.internal_state
 
         if record_trajectory:
             self._u_seq.append(_np.copy(tu.u))
@@ -336,6 +373,5 @@ class DynamicalSystems(_ABC):
         return f'{name}({p})'
 
     @_abstractmethod
-    def _solve(self, t, u):
-        self.t, self.u = t, u
-        return _TU(self.t, self.u)
+    def _solve(self, t, u, *, h, **params):
+        """Compute the next state vector without updating time or history."""
