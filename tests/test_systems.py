@@ -73,3 +73,27 @@ class TestStepSize(unittest.TestCase):
         model.solve(*model.internal_state, h=0.005)
         times, _ = model.solve_n_times(2)
         np.testing.assert_allclose(times, [0.005, 0.025, 0.045])
+
+
+class TestTransientTime(unittest.TestCase):
+    def test_saved_transient_continues_from_last_time(self):
+        model = Logistic()
+        state = model.settle_on_attractor(
+            u0=np.array([0.2]), T_0=2, notsave=False
+        )
+        self.assertEqual(state.t, 2)
+        times, _ = model.solve_n_times(1)
+        np.testing.assert_array_equal(times, [1, 2, 3])
+
+    def test_discarded_transient_resets_only_implicit_start_time(self):
+        for t0, expected in [(None, 0), (0, 2), (5, 7)]:
+            with self.subTest(t0=t0):
+                model = Logistic.on_attractor(t0=t0, u0=np.array([0.2]), T_0=2)
+                self.assertEqual(model.t, expected)
+                self.assertEqual(len(model.t_seq), 0)
+
+    def test_saved_transient_preserves_fractional_time(self):
+        model = Lorenz()
+        model.settle_on_attractor(u0=np.ones(3), T_0=2, notsave=False)
+        times, _ = model.solve_n_times(1)
+        np.testing.assert_allclose(times, [0.01, 0.02, 0.03])

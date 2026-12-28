@@ -79,6 +79,7 @@ class DynamicalSystems(_ABC):
 
     def settle_on_attractor(self, t0=None, u0=None,
                             *, T_0=5000, notsave=True, **params):
+        """Reset time only when discarding the transient and t0 is omitted."""
         self.u = self.make_inital() if u0 is None else u0
         self.t = t0 or 0
 
@@ -87,11 +88,8 @@ class DynamicalSystems(_ABC):
 
         if notsave:
             self.reset_u_seq()
-
-        if t0 is None:
-            self.t = 0
-
-        self.t, self.u = self.internal_state
+            if t0 is None:
+                self.t = 0
 
         return self.internal_state
 
