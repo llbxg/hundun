@@ -15,8 +15,9 @@ class DynamicalSystems(_ABC):
     ----------
     t : float, optional
         Initial time. Defaults to zero.
-    u : numpy.ndarray of shape (D,), optional
-        Initial state. Defaults to the zero vector.
+    u : array_like, optional
+        Initial state of shape (D,). A scalar is accepted when D is 1.
+        Defaults to the zero vector.
     h : float, optional
         Step size. Discrete maps require 1. Continuous systems default to 0.01.
     **params
@@ -28,8 +29,6 @@ class DynamicalSystems(_ABC):
         Number of state variables D.
     t : float
         Current time.
-    u : numpy.ndarray
-        Current state vector for vector-valued input.
 
     Notes
     -----
@@ -74,6 +73,34 @@ class DynamicalSystems(_ABC):
 
         self._t_seq, self._u_seq = [], []
 
+    def _as_state(self, value):
+        state = _np.asarray(value)
+        if state.ndim == 0 and self.dim == 1:
+            state = state.reshape(1)
+        if state.shape != (self.dim,):
+            raise ValueError(
+                f"Expected state shape ({self.dim},), got {state.shape}"
+            )
+        if state.dtype.kind in "iu":
+            return state.astype(_np.float64)
+        if state.dtype.kind not in "fc":
+            raise TypeError("State must contain real or complex numbers")
+        return state
+
+    @property
+    def u(self):
+        """numpy.ndarray: Current state vector of shape (D,).
+
+        Assign a vector of length D or a scalar for a one-dimensional
+        system. Integer inputs become float64 before the first step.
+        Floating-point and complex inputs retain their dtype on assignment.
+        """
+        return self._u
+
+    @u.setter
+    def u(self, value):
+        self._u = self._as_state(value)
+
     def _resolve_step(self, h):
         if h is None:
             return self.h
@@ -113,8 +140,10 @@ class DynamicalSystems(_ABC):
 
         For N recorded steps with D-component state vectors, the shape is
         (N, D). Row i holds the state after the step at ``t_seq[i]``.
-        Scalar states yield shape (N,). An empty trajectory has shape (0,).
+        For a scalar system the shape is (N, 1), even when N is zero.
         """
+        if not self._u_seq:
+            return _np.empty((0, self.dim), dtype=self.u.dtype)
         return _np.array(self._u_seq)
 
     @classmethod
@@ -126,7 +155,7 @@ class DynamicalSystems(_ABC):
         t0 : float, optional
             Initial time. If omitted, reset time to zero after the transient.
             An explicit zero keeps the elapsed time.
-        u0 : numpy.ndarray, optional
+        u0 : array_like, optional
             Starting state. Defaults to a random draw from :meth:`make_inital`.
         h : float, optional
             Step size for the transient and subsequent steps.
@@ -302,7 +331,7 @@ class DynamicalSystems(_ABC):
         ----------
         t : float
             Starting time or iteration index.
-        u : numpy.ndarray
+        u : array_like
             Starting state. Pass ``*model.internal_state`` to continue.
         h : float, optional
             Override the step size for this step only. Discrete maps
@@ -325,8 +354,10 @@ class DynamicalSystems(_ABC):
             raise TypeError("Use record_trajectory without save")
 
         h = self._resolve_step(h)
+        if u is not self.u:
+            u = self._as_state(u)
         next_u = self._solve(t, u, h=h, **kwargs)
-        self.t, self.u = t + h, next_u
+        self.u, self.t = next_u, t + h
         tu = self.internal_state
 
         if record_trajectory:

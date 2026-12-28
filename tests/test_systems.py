@@ -213,3 +213,71 @@ class TestTrajectoryRecording(unittest.TestCase):
                                            notsave=True, T_0=1)
         self.assertEqual(self.model.t, 0)
         np.testing.assert_array_equal(self.model.u, [0.2])
+
+
+class TestStateVector(unittest.TestCase):
+    def test_integer_inputs_are_float_before_first_step(self):
+        for u in ([1, 2, 3], np.array([1, 2, 3], dtype=np.uint8)):
+            with self.subTest(u=u):
+                model = Lorenz(u=u)
+                self.assertEqual(model.u.dtype, np.float64)
+                np.testing.assert_array_equal(model.u, [1., 2., 3.])
+
+    def test_assignment_preserves_floating_and_complex_dtypes(self):
+        model = Lorenz()
+        for dtype in (np.float32, np.float64, np.complex128):
+            with self.subTest(dtype=dtype):
+                model.u = np.ones(3, dtype=dtype)
+                self.assertEqual(model.u.dtype, dtype)
+        model.u = [1, 2, 3]
+        self.assertEqual(model.u.dtype, np.float64)
+
+    def test_scalar_initial_state_and_trajectory_shapes(self):
+        model = Logistic(u=1)
+        self.assertEqual(model.u.shape, (1,))
+        self.assertEqual(model.u.dtype, np.float64)
+        self.assertEqual(model.u_seq.shape, (0, 1))
+        model.settle_on_attractor(u0=0.25, T_0=0)
+        self.assertEqual(model.u.shape, (1,))
+        model.solve_n_times(2)
+        self.assertEqual(model.u_seq.shape, (2, 1))
+        model.clear_trajectory()
+        self.assertEqual(model.u_seq.shape, (0, 1))
+
+    def test_solve_accepts_external_state(self):
+        model = Logistic()
+        state = model.solve(0, [0.25])
+        np.testing.assert_allclose(state.u, [0.75])
+        self.assertEqual(model.solve(1, 0.5).u.shape, (1,))
+
+    def test_invalid_shape_does_not_change_state_or_trajectory(self):
+        model = Lorenz(t=2, u=[1., 2., 3.])
+        for u in (1, [], [1, 2], [[1, 2, 3]], [[1], [2], [3]]):
+            with self.subTest(u=u):
+                with self.assertRaises(ValueError):
+                    Lorenz(u=u)
+                with self.assertRaises(ValueError):
+                    model.u = u
+                with self.assertRaises(ValueError):
+                    model.solve(10, u)
+                with self.assertRaises(ValueError):
+                    model.settle_on_attractor(t0=0, u0=u, T_0=0)
+                self.assertEqual(model.t, 2)
+                np.testing.assert_array_equal(model.u, [1., 2., 3.])
+                self.assertEqual(model.u_seq.shape, (0, 3))
+
+    def test_nonnumeric_input_is_rejected(self):
+        with self.assertRaises(TypeError):
+            Logistic(u=["0.25"])
+
+    def test_invalid_map_output_does_not_advance_time(self):
+        class InvalidMap(Logistic):
+            def equation(self, t, u):
+                return [1, 2]
+
+        model = InvalidMap(t=3, u=0.25)
+        with self.assertRaises(ValueError):
+            model.solve(*model.internal_state)
+        self.assertEqual(model.t, 3)
+        np.testing.assert_array_equal(model.u, [0.25])
+        self.assertEqual(len(model.t_seq), 0)

@@ -20,7 +20,7 @@ class Difference(_DynamicalSystems):
     ----------
     t : int, optional
         Initial iteration index. Defaults to zero.
-    u : numpy.ndarray of shape (D,), optional
+    u : array_like, optional
         Initial state. Defaults to the zero vector.
     h : int, optional
         Fixed at 1. Other values raise ValueError.
