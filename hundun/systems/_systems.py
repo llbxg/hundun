@@ -83,6 +83,9 @@ class DynamicalSystems(_ABC):
         self.u = self.make_inital() if u0 is None else u0
         self.t = t0 or 0
 
+        if notsave:
+            params['save'] = False
+
         for _ in range(T_0):
             self.solve(*self.internal_state, **params)
 
@@ -93,12 +96,12 @@ class DynamicalSystems(_ABC):
 
         return self.internal_state
 
-    def solve(self, *args, **kwargs):
+    def solve(self, *args, save=True, **kwargs):
         if self._step_size is not None:
             kwargs.setdefault('h', self._step_size)
         tu = self._solve(*args, **kwargs)
 
-        if kwargs.get('save', True):
+        if save:
             self._u_seq.append(_np.copy(tu.u))
             self._t_seq.append(tu.t)
 

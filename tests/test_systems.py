@@ -97,3 +97,28 @@ class TestTransientTime(unittest.TestCase):
         model.settle_on_attractor(u0=np.ones(3), T_0=2, notsave=False)
         times, _ = model.solve_n_times(1)
         np.testing.assert_allclose(times, [0.01, 0.02, 0.03])
+
+
+class TestTransientStorage(unittest.TestCase):
+    def test_discarded_steps_do_not_accumulate_history(self):
+        sizes = []
+
+        class TrackedLogistic(Logistic):
+            def equation(self, t, u):
+                sizes.append((len(self.t_seq), len(self.u_seq)))
+                return super().equation(t, u)
+
+        model = TrackedLogistic.on_attractor(u0=np.array([0.2]), T_0=3)
+        self.assertEqual(sizes, [(0, 0)] * 3)
+        np.testing.assert_allclose(model.u, [0.28901376])
+
+    def test_discarding_history_preserves_final_state(self):
+        for cls, u0 in [(Logistic, np.array([0.2])), (Lorenz, np.ones(3))]:
+            with self.subTest(model=cls):
+                saved, discarded = cls(), cls()
+                saved.settle_on_attractor(t0=0, u0=u0, T_0=5, notsave=False)
+                discarded.settle_on_attractor(t0=0, u0=u0, T_0=5)
+                self.assertEqual(len(saved.u_seq), 5)
+                self.assertEqual(len(discarded.u_seq), 0)
+                self.assertEqual(discarded.t, saved.t)
+                np.testing.assert_array_equal(discarded.u, saved.u)
