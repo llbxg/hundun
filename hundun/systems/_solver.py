@@ -15,6 +15,9 @@ class Solver(object):
 
     def __call__(self, t, u, **params):
         params = params or self.params
+        # Preserve fractional derivatives from the first Runge-Kutta stage.
+        if _np.issubdtype(u.dtype, _np.integer):
+            u = u.astype(_np.float64)
         K = _np.zeros((self.n_stages, u.shape[0]), dtype=u.dtype)
         return rk_step(self.f, t, u, self.A, self.B, K, self.h, **params)
 
