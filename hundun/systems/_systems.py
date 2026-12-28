@@ -73,7 +73,9 @@ class DynamicalSystems(_ABC):
         """set parameter for equation"""
 
     def reset_u_seq(self):
-        self._u_seq = []
+        """Clear saved times and states without changing the current state."""
+        self._t_seq.clear()
+        self._u_seq.clear()
 
     def settle_on_attractor(self, t0=None, u0=None,
                             *, T_0=5000, notsave=True, **params):
@@ -84,7 +86,7 @@ class DynamicalSystems(_ABC):
             self.solve(*self.internal_state, **params)
 
         if notsave:
-            self._u_seq, self._t_seq = [], []
+            self.reset_u_seq()
 
         if t0 is None:
             self.t = 0
@@ -97,7 +99,7 @@ class DynamicalSystems(_ABC):
         tu = self._solve(*args, **kwargs)
 
         if kwargs.get('save', True):
-            self._u_seq.append(tu.u)
+            self._u_seq.append(_np.copy(tu.u))
             self._t_seq.append(tu.t)
 
         return tu
