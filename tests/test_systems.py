@@ -24,3 +24,31 @@ class TestHistory(unittest.TestCase):
         self.model.u[0] = 0.0
 
         np.testing.assert_allclose(self.model.u_seq, [[0.64]])
+
+
+class TestInitialization(unittest.TestCase):
+    def test_parameters_set_once_before_allocating_state(self):
+        calls = []
+
+        class VariableDimension(Logistic):
+            def parameter(self, dim=1):
+                calls.append(dim)
+                self.dim = dim
+
+        model = VariableDimension(dim=3)
+        self.assertEqual(calls, [3])
+        np.testing.assert_array_equal(model.u, np.zeros(3))
+
+    def test_on_attractor_sets_parameters_once_before_first_step(self):
+        calls = []
+
+        class TrackedLogistic(Logistic):
+            def parameter(self, a=4.0):
+                calls.append(a)
+                super().parameter(a=a)
+
+        model = TrackedLogistic.on_attractor(
+            u0=np.array([0.5]), T_0=1, a=3.0
+        )
+        self.assertEqual(calls, [3.0])
+        np.testing.assert_allclose(model.u, [0.75])

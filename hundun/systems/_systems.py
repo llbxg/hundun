@@ -11,7 +11,7 @@ class DynamicalSystems(_ABC):
 
     def __init__(self, t=None, u=None, **params):
         self.dim = 0
-        self.parameter()
+        self.parameter(**params)
 
         if self.dim == 0:
             class_name = self.__class__.__name__
@@ -23,8 +23,6 @@ class DynamicalSystems(_ABC):
         self.u = u if u is not None else _np.zeros(self.dim)
 
         self._t_seq, self._u_seq = [], []
-
-        self.parameter(**params)
 
     @property
     def inf(self):
@@ -44,8 +42,7 @@ class DynamicalSystems(_ABC):
 
     @classmethod
     def on_attractor(cls, t0=None, u0=None, h=0.01, *, T_0=5000, **params):
-        c = cls(t0, u0)
-        c.parameter(**params)
+        c = cls(t0, u0, **params)
         c.settle_on_attractor(t0, u0, h=h, T_0=T_0)
         return c
 
