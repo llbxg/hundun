@@ -21,6 +21,10 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+docs = [
+    "sphinx>=7",
+    "pydata-sphinx-theme>=0.15",
+]
 dev = [
     "flake8",
     "setuptools_scm",

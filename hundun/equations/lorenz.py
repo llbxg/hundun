@@ -2,6 +2,27 @@ from ..systems._differential import Differential as _Differential
 
 
 class Lorenz(_Differential):
+    r"""Simulate the Lorenz system with state vector :math:`(x, y, z)`.
+
+    .. math::
+
+        \dot{x} &= \sigma (y - x) \\
+        \dot{y} &= x (\rho - z) - y \\
+        \dot{z} &= xy - \beta z
+
+    Parameters
+    ----------
+    t : float, optional
+        Initial time. Defaults to zero.
+    u : ndarray of shape (3,), optional
+        Initial state. The default is the origin, a stationary point.
+    s : float, optional
+        Parameter :math:`\sigma`. Defaults to 10.
+    r : float, optional
+        Parameter :math:`\rho`. Defaults to 28.
+    b : float, optional
+        Parameter :math:`\beta`. Defaults to 8/3.
+    """
 
     def parameter(self, s=10, r=28, b=8/3):
         self.s, self.r, self.b = s, r, b
