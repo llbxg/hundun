@@ -1,7 +1,69 @@
-Dynamical systems
-=================
+Systems
+========
 
 .. automodule:: hundun.systems
+
+Dynamical Systems
+-----------------
+
+.. autoclass:: DynamicalSystems
+
+   .. rubric:: Initialization
+
+   .. automethod:: parameter
+   .. automethod:: make_inital
+   .. automethod:: on_attractor
+   .. automethod:: settle_on_attractor
+
+   .. rubric:: Current state
+
+   .. autoproperty:: internal_state
+   .. autoproperty:: inf
+
+   .. rubric:: Equations and time evolution
+
+   .. automethod:: equation
+   .. automethod:: jacobian
+   .. automethod:: j
+   .. automethod:: solve
+   .. automethod:: solve_n_times
+
+   .. rubric:: Trajectory recording
+
+   .. automethod:: get_u_seq
+   .. autoproperty:: t_seq
+   .. autoproperty:: u_seq
+   .. automethod:: clear_trajectory
+   .. automethod:: reset_u_seq
+
+.. autoclass:: Difference
+   :show-inheritance:
    :members:
    :undoc-members:
-   :imported-members:
+
+.. autoclass:: Differential
+   :show-inheritance:
+   :members:
+   :undoc-members:
+
+State
+-----
+
+.. autoclass:: TU
+   :members:
+   :undoc-members:
+
+Chaos Synchronization
+---------------------
+
+.. autoclass:: Synchronization
+
+   .. automethod:: set_model
+   .. automethod:: leading
+   .. automethod:: supporting
+   .. autoproperty:: sync
+   .. automethod:: signal
+   .. automethod:: get_signal
+   .. autoproperty:: signal_seq
+
+.. autofunction:: coupling_oneway

@@ -8,6 +8,43 @@ from ._tu import TU as _TU
 
 
 class DynamicalSystems(_ABC):
+    """Base class for discrete maps and continuous dynamical systems.
+
+    Parameters
+    ----------
+    t : float, optional
+        Initial time. Defaults to zero.
+    u : numpy.ndarray of shape (D,), optional
+        Initial state. Defaults to the zero vector.
+    **params
+        Model parameters passed to :meth:`parameter`.
+
+    Attributes
+    ----------
+    dim : int
+        Number of state variables D.
+    t : float
+        Current time.
+    u : numpy.ndarray
+        Current state vector for vector-valued input.
+
+    Examples
+    --------
+    Record two steps of the logistic map, then clear the trajectory
+    while keeping the current time and state.
+
+    >>> import numpy as np
+    >>> from hundun.equations import Logistic
+    >>> model = Logistic(u=np.array([0.2]))
+    >>> times, states = model.solve_n_times(2)
+    >>> times.tolist()
+    [1, 2]
+    >>> states.round(4).tolist()
+    [[0.64], [0.9216]]
+    >>> model.clear_trajectory()
+    >>> model.t, len(model.u_seq)
+    (2, 0)
+    """
 
     def __init__(self, t=None, u=None, **params):
         self.dim = 0
@@ -27,25 +64,53 @@ class DynamicalSystems(_ABC):
 
     @property
     def inf(self):
+        """bool: Whether any component of the current state is infinite."""
         return any(_np.isinf(self.u))
 
     @property
     def internal_state(self):
+        """TU: Current time and state, with the state passed by reference."""
         return _TU(self.t, self.u)
 
     @property
     def t_seq(self):
-        """Recorded times, one for each state in ``u_seq``."""
+        """numpy.ndarray: Recorded times of shape (N,), aligned with u_seq."""
         return _np.array(self._t_seq)
 
     @property
     def u_seq(self):
-        """Recorded trajectory in phase space, ordered by sampling step."""
+        """numpy.ndarray: Recorded trajectory in phase space.
+
+        For N recorded steps with D-component state vectors, the shape is
+        (N, D). Row i holds the state after the step at ``t_seq[i]``.
+        Scalar states yield shape (N,). An empty trajectory has shape (0,).
+        """
         return _np.array(self._u_seq)
 
     @classmethod
     def on_attractor(cls, t0=None, u0=None, h=None, *, T_0=5000, **params):
-        """Use h for both transient and subsequent steps, if supplied."""
+        """Create a system and discard a fixed number of transient steps.
+
+        Parameters
+        ----------
+        t0 : float, optional
+            Initial time. If omitted, reset time to zero after the transient.
+            An explicit zero keeps the elapsed time.
+        u0 : numpy.ndarray, optional
+            Starting state. Defaults to a random draw from :meth:`make_inital`.
+        h : float, optional
+            Step size during and after the transient. Defaults to 1 for
+            discrete maps and 0.01 for continuous systems.
+        T_0 : int, default=5000
+            Number of steps to discard. Convergence is not checked.
+        **params
+            Model parameters passed to the constructor.
+
+        Returns
+        -------
+        DynamicalSystems
+            Instance of the calling class with an empty trajectory.
+        """
         c = cls(t0, u0, **params)
         c._step_size = h
         c.settle_on_attractor(t0, u0, T_0=T_0)
@@ -53,26 +118,96 @@ class DynamicalSystems(_ABC):
 
     @classmethod
     def get_u_seq(cls, n, *args, **kwargs):
+        """Generate a trajectory after discarding the transient.
+
+        Parameters
+        ----------
+        n : int
+            Number of steps to record.
+        *args, **kwargs
+            Arguments to :meth:`on_attractor`, including the initial state,
+            step size, transient length and model parameters.
+
+        Returns
+        -------
+        numpy.ndarray
+            Recorded states as described in :attr:`u_seq`. For the matching
+            times, call :meth:`solve_n_times` on an instance instead.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from hundun.equations import Lorenz
+        >>> X = Lorenz.get_u_seq(100, u0=np.ones(3), T_0=200)
+        >>> X.shape
+        (100, 3)
+        """
         c = cls.on_attractor(*args, **kwargs)
         c.solve_n_times(n)
         return c.u_seq
 
     @_abstractmethod
     def equation(self, t, u):
-        """equation"""
+        """Evaluate the model at a given time and state.
+
+        Parameters
+        ----------
+        t : float
+            Evaluation time.
+        u : numpy.ndarray
+            State vector at time t.
+
+        Returns
+        -------
+        array_like
+            Next state for a discrete map or time derivative for a
+            continuous system.
+        """
 
     def j(self, **params):
+        """Convert the result of :meth:`jacobian` to a NumPy array.
+
+        Parameters
+        ----------
+        **params
+            Additional arguments accepted by the model's Jacobian method.
+
+        Returns
+        -------
+        numpy.ndarray
+            Jacobian at the current state. If the model supplies no
+            Jacobian, the result is a zero-dimensional array containing None.
+        """
         return _np.array(self.jacobian(**params))
 
     def jacobian(self):
-        """jacobian"""
+        r"""Evaluate the Jacobian at the current state.
+
+        Returns
+        -------
+        array_like or None
+            Derivatives :math:`J_{ij} = \partial f_i / \partial u_j` of
+            :meth:`equation` with respect to the state variables.
+            The base implementation returns None.
+        """
         return None
 
     def make_inital(self):
+        """Draw a random initial state.
+
+        Returns
+        -------
+        numpy.ndarray of shape (D,)
+            Independent uniform samples from the interval [0, 1).
+        """
         return _np.random.rand(self.dim)
 
     def parameter(self):
-        """set parameter for equation"""
+        """Set the model parameters and state dimension.
+
+        Subclasses must set ``self.dim`` before the constructor allocates
+        the default state. Override this method to accept model parameters.
+        """
 
     def clear_trajectory(self):
         """Clear both recorded sequences while keeping the current t and u."""
@@ -187,6 +322,7 @@ class DynamicalSystems(_ABC):
         return self.t_seq, self.u_seq
 
     def __call__(self, t, u):
+        """Return :meth:`equation` evaluated at (t, u) as a NumPy array."""
         return _np.array(self.equation(t, u))
 
     def __repr__(self):
