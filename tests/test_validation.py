@@ -80,6 +80,13 @@ class TestInputValidation(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         convert([[1, 2], [3, value]])
 
+    def test_reject_overflow_in_requested_precision(self):
+        x = np.array([np.finfo(np.float64).max])
+        for convert in (as_samples, as_timeseries):
+            with self.subTest(convert=convert.__name__):
+                with self.assertRaises(ValueError):
+                    convert(x, dtype=np.float32)
+
     def test_reject_unsupported_precision(self):
         for convert in (as_samples, as_timeseries):
             for dtype in (int, bool, np.float16, np.complex64, object):
