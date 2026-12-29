@@ -5,7 +5,7 @@ from typing import ClassVar as _ClassVar
 
 import numpy as _np
 
-from ._tu import TU as _TU
+from ._tu import TimeState as _TimeState
 
 
 class DynamicalSystems(_ABC):
@@ -150,8 +150,8 @@ class DynamicalSystems(_ABC):
 
     @property
     def internal_state(self):
-        """TU: Current time and state, with the state passed by reference."""
-        return _TU(self.t, self.u)
+        """TimeState: Current time and a reference to the state vector."""
+        return _TimeState(self.t, self.u)
 
     @property
     def t_seq(self):
@@ -333,7 +333,7 @@ class DynamicalSystems(_ABC):
 
         Returns
         -------
-        TU
+        TimeState
             Time and state after the transient.
         """
         if record_trajectory is None:
@@ -349,7 +349,7 @@ class DynamicalSystems(_ABC):
         params['record_trajectory'] = record_trajectory and save
 
         for _ in range(T_0):
-            self.solve(*self.internal_state, h=h, **params)
+            self.solve(self.t, self.u, h=h, **params)
 
         if not record_trajectory:
             self.clear_trajectory()
@@ -379,7 +379,7 @@ class DynamicalSystems(_ABC):
 
         Returns
         -------
-        TU
+        TimeState
             Time and state after the step.
         """
         if record_trajectory is None:
@@ -421,8 +421,7 @@ class DynamicalSystems(_ABC):
             Corresponding states, including any previously recorded steps.
         """
         for _ in range(n):
-            self.solve(*self.internal_state,
-                       record_trajectory=record_trajectory)
+            self.solve(self.t, self.u, record_trajectory=record_trajectory)
         return self.t_seq, self.u_seq
 
     def __call__(self, t, u):

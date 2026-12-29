@@ -66,7 +66,9 @@ Use :class:`RK4Classical` for the default four-stage step or pass
 State
 -----
 
-.. autoclass:: TU
+The original name ``TU`` remains available as an alias for :class:`TimeState`.
+
+.. autoclass:: TimeState
    :members:
    :undoc-members:
 

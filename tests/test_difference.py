@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from hundun.equations import Henon, Logistic
-from hundun.systems import Difference, TU
+from hundun.systems import Difference, TimeState
 
 
 class TestDifference(unittest.TestCase):
@@ -11,7 +11,7 @@ class TestDifference(unittest.TestCase):
         model = Logistic(t=3, u=np.array([0.25]))
         result = model.solve(*model.internal_state)
 
-        self.assertIsInstance(result, TU)
+        self.assertIsInstance(result, TimeState)
         self.assertEqual(result.t, 4)
         np.testing.assert_allclose(result.u, [0.75])
         self.assertEqual(model.t, result.t)
