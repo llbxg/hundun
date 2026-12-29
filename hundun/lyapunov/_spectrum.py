@@ -64,20 +64,28 @@ def _flow_step(model):
 
 
 def _spectrum(model, N, basis, step):
-    times = np.arange(1, N + 1, dtype=float) * model.h
+    times = np.arange(1, N + 1, dtype=float)
+    times *= model.h
     history = np.empty((N, basis.shape[1]))
     growth = np.zeros(basis.shape[1])
     for i, elapsed in enumerate(times):
         vectors = step(basis)
         if not np.isfinite(vectors).all() or not np.isfinite(model.u).all():
             raise ValueError("Non-finite trajectory or tangent vectors")
-        basis, r = np.linalg.qr(vectors)
+        if model.dim == 1:
+            # Scalar QR has Q = [1] and R equal to the signed input.
+            basis[0, 0] = 1
+            r = vectors
+        else:
+            basis, r = np.linalg.qr(vectors)
         with np.errstate(divide="ignore"):
             growth += np.log(np.abs(r.diagonal()).astype(float))
         history[i] = growth / elapsed
 
-    order = np.argsort(-history[-1], kind="stable")
-    history = history[:, order]
+    final = history[-1]
+    if np.any(final[:-1] < final[1:]):
+        order = np.argsort(-final, kind="stable")
+        history = history[:, order]
     return LyapunovResult(history[-1].copy(), history, times)
 
 

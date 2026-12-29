@@ -107,6 +107,23 @@ class TestLyapunov(unittest.TestCase):
                                            reference.exponents,
                                            rtol=0, atol=tolerance)
 
+    def test_final_order_is_applied_to_every_history_row(self):
+        class Diagonal(Difference):
+            def parameter(self):
+                self.dim = 2
+
+            def equation(self, t, u):
+                return self.jacobian() @ u
+
+            def jacobian(self):
+                return np.diag([2, 1] if self.t == 0 else [1, 4])
+
+        result = lyapunov.qr(Diagonal(), N=2)
+        # The second direction overtakes the first on the final step.
+        expected = np.log(2) * np.array([[0, 1], [1, 0.5]])
+        np.testing.assert_allclose(result.history, expected)
+        np.testing.assert_allclose(result.exponents, expected[-1])
+
     def test_henon_volume(self):
         result = lyapunov.qr(Henon(u=[0, 0]), N=200)
         self.assertEqual(result.history.shape, (200, 2))
