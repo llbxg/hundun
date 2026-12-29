@@ -48,51 +48,43 @@ Use ``ex.acf`` and ``ex.mutual_info`` to inspect curves, and
 >>> x = [0, 1, 0, 1, 1, 0]
 >>> ex.acf(x, tau=3).shape
 (3, 1)
->>> ex.delay.acf(x, tau_max=3, plot=False)
+>>> ex.delay.acf(x, tau_max=3)
 [1]
->>> ex.delay.mi(x, tau_max=3, plot=False)
+>>> ex.delay.mi(x, tau_max=3)
 [2]
 
-The short names below share the arguments and return values of the
-linked functions. You can also import the modules directly with
+Import the modules directly with
 ``from hundun.exploration import delay, dimension, fractal``.
+All eight estimators return their results without drawing by default.
+Pass ``plot=True`` to display the diagnostic curves.
 
 .. list-table::
    :header-rows: 1
 
-   * - Grouped name
-     - Function reference
+   * - Function
      - Estimate
-   * - ``ex.delay.acf``
-     - :func:`est_lag_w_acf`
+   * - :func:`ex.delay.acf <hundun.exploration.delay.acf>`
      - Bartlett crossing
-   * - ``ex.delay.mi``
-     - :func:`est_lag_w_mi`
+   * - :func:`ex.delay.mi <hundun.exploration.delay.mi>`
      - First mutual information minimum
-   * - ``ex.dimension.fnn``
-     - :func:`est_dimension_w_fnn`
+   * - :func:`ex.dimension.fnn <hundun.exploration.dimension.fnn>`
      - Embedding dimension from false neighbors
-   * - ``ex.dimension.afn``
-     - :func:`est_dimension_w_afn`
+   * - :func:`ex.dimension.afn <hundun.exploration.dimension.afn>`
      - Two embedding dimensions from distance ratios
-   * - ``ex.dimension.wayland``
-     - :func:`est_dimension_w_wayland`
+   * - :func:`ex.dimension.wayland <hundun.exploration.dimension.wayland>`
      - Embedding dimension minimizing translation error
-   * - ``ex.fractal.capacity``
-     - :func:`calc_dimension_capacity`
+   * - :func:`ex.fractal.capacity <hundun.exploration.fractal.capacity>`
      - Capacity dimension
-   * - ``ex.fractal.information``
-     - :func:`calc_dimension_information`
+   * - :func:`ex.fractal.information <hundun.exploration.fractal.information>`
      - Information dimension
-   * - ``ex.fractal.correlation``
-     - :func:`calc_dimension_correlation`
+   * - :func:`ex.fractal.correlation <hundun.exploration.fractal.correlation>`
      - Correlation dimension
 
 Input precision and shape
 -------------------------
 
 Embedding, lagged pairs, lag scans, embedding dimension estimators
-and the three ``calc_dimension_*`` functions accept real arrays, lists and tuples.
+and the three ``fractal.*`` functions accept real arrays, lists and tuples.
 They treat a vector as a single column. Scalars, empty inputs,
 non-finite values and arrays with more than two axes raise
 ``ValueError``. Boolean, complex, string and object arrays raise
@@ -135,15 +127,15 @@ it to ``path_save_plot``. Use ``plot=False`` for batch analysis.
    x = np.sin(np.arange(512) * 0.2)
    rho = ex.acf(x, tau=40)
    mi = ex.mutual_info(x, tau=40)
-   acf_lag = ex.est_lag_w_acf(x, tau_max=40, plot=False)[0]
-   mi_lag = ex.est_lag_w_mi(x, tau_max=40, plot=False)[0]
+   acf_lag = ex.delay.acf(x, tau_max=40)[0]
+   mi_lag = ex.delay.mi(x, tau_max=40)[0]
 
 Autocorrelation
 ^^^^^^^^^^^^^^^
 
 .. autofunction:: acf
 
-.. autofunction:: est_lag_w_acf
+.. autofunction:: hundun.exploration.delay.acf
 
    Return one lag per column. The first positive lag where the signed
    autocorrelation falls strictly below the Bartlett threshold wins.
@@ -157,8 +149,8 @@ Mutual information
 
 .. autofunction:: mutual_info
 
-   For a lag ``k`` returned by :func:`est_lag_w_mi`, read row ``k - 1``.
+   For a lag ``k`` returned by :func:`delay.mi <hundun.exploration.delay.mi>`, read row ``k - 1``.
    At the largest possible lag only one pair remains, so the estimate
    is always zero. Use a shorter scan to retain more observations.
 
-.. autofunction:: est_lag_w_mi
+.. autofunction:: hundun.exploration.delay.mi

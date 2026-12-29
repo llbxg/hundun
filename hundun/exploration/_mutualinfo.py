@@ -3,9 +3,7 @@
 import numpy as _np
 
 from ._embedding import _lagged_pair
-from ._selection import _first_minimum
 from .._validation import as_integer, as_timeseries
-from ..utils import Drawing as _Drawing
 
 
 def _mutual_information(x, y):
@@ -65,43 +63,3 @@ def mutual_info(u_seq, tau, *, dtype=_np.float64):
             result[lag - 1, col] = _mutual_information(
                 left[:, col], right[:, col])
     return result
-
-
-def est_lag_w_mi(u_seq, tau_max, plot=True, path_save_plot=None,
-                 *, dtype=_np.float64):
-    """Return the first strict interior minimum per signal as a lag in samples.
-
-    Scan lags 1 through ``tau_max`` with :func:`mutual_info`. The result is
-    a list with one integer per column, or None if no minimum exists.
-    With fewer than three lags there are no interior points. Set
-    ``plot=False`` to skip drawing or supply ``path_save_plot`` to save
-    the figure before display.
-
-    >>> from hundun.exploration import est_lag_w_mi
-    >>> est_lag_w_mi([0, 1, 0, 1, 1, 0], tau_max=3, plot=False)
-    [2]
-    """
-    mi_seq = mutual_info(u_seq, tau_max, dtype=dtype)
-    lags = [_first_minimum(column, offset=1) for column in mi_seq.T]
-
-    if plot:
-        d = _Drawing()
-        axis = d[0, 0]
-        steps = _np.arange(1, len(mi_seq) + 1)
-        for i, lag in enumerate(lags):
-            axis.plot(steps, mi_seq[:, i], label=f'{i}',
-                      marker='.', markersize=5, zorder=5)
-            if lag is not None:
-                axis.scatter(lag, mi_seq[lag - 1, i], s=70, color='red',
-                             zorder=10)
-
-        axis.set_axis_label('Time~lag', 'Mutual~Information~[bit]')
-        if len(steps) > 1:
-            axis.set_xlim(1, len(steps))
-        axis.legend()
-        if path_save_plot is not None:
-            d.save(path_save_plot)
-        d.show()
-        d.close()
-
-    return lags

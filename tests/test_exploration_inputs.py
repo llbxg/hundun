@@ -19,16 +19,16 @@ class TestExplorationInputs(unittest.TestCase):
     def test_shared_validation_and_precision_forwarding(self):
         for func, kwargs in (
             (ex.embedding, dict(T=1, D=1)),
-            (ex.est_dimension_w_fnn, dict(T=1, plot=False)),
-            (ex.est_dimension_w_afn, dict(T=1, plot=False)),
+            (ex.dimension.fnn, dict(T=1, plot=False)),
+            (ex.dimension.afn, dict(T=1, plot=False)),
             (ex.acf, dict(tau=2)),
             (ex.mutual_info, dict(tau=2)),
-            (ex.est_lag_w_acf, dict(tau_max=2, plot=False)),
-            (ex.est_lag_w_mi, dict(tau_max=2, plot=False)),
-            (ex.est_dimension_w_wayland, dict(T=1, plot=False)),
-            (ex.calc_dimension_capacity, dict(plot=False)),
-            (ex.calc_dimension_information, dict(plot=False)),
-            (ex.calc_dimension_correlation, dict(plot=False)),
+            (ex.delay.acf, dict(tau_max=2, plot=False)),
+            (ex.delay.mi, dict(tau_max=2, plot=False)),
+            (ex.dimension.wayland, dict(T=1, plot=False)),
+            (ex.fractal.capacity, dict(plot=False)),
+            (ex.fractal.information, dict(plot=False)),
+            (ex.fractal.correlation, dict(plot=False)),
         ):
             with self.subTest(func=func.__name__):
                 for x in ([], [1, np.nan], [1, np.inf], np.zeros((5, 1, 1))):
@@ -41,9 +41,9 @@ class TestExplorationInputs(unittest.TestCase):
 
     def test_neighbor_estimators_require_one_variable(self):
         x = np.random.default_rng(42).normal(size=40)
-        for scan in (ex.est_dimension_w_fnn, ex.est_dimension_w_afn):
+        for scan in (ex.dimension.fnn, ex.dimension.afn):
             options = dict(T=1, D_max=3, plot=False)
-            if scan is ex.est_dimension_w_fnn:
+            if scan is ex.dimension.fnn:
                 options.update(threshold_percent=101)
             else:
                 options.update(threshold_E1=0, threshold_E2=0)
@@ -57,21 +57,21 @@ class TestExplorationInputs(unittest.TestCase):
     def test_wayland_without_reshape_requires_a_valid_matrix(self):
         options = dict(T=1, D_max=2, K=2, M=3, Q=1, tau=1, plot=False)
         x = np.arange(20, dtype=np.float32)
-        _, scores = ex.est_dimension_w_wayland(x, **options)
+        _, scores = ex.dimension.wayland(x, **options)
         self.assertEqual(scores.dtype, np.float64)
-        _, other = ex.est_dimension_w_wayland(
+        _, other = ex.dimension.wayland(
             x[:, None].tolist(), reshape=False, dtype=np.float32, **options)
         np.testing.assert_allclose(scores, other, rtol=1e-6)
         for invalid in (x, [[np.nan]], x[:, None, None]):
             with self.assertRaises(ValueError):
-                ex.est_dimension_w_wayland(invalid, reshape=False, **options)
+                ex.dimension.wayland(invalid, reshape=False, **options)
 
     def test_dimension_estimators_accept_four_coordinates(self):
         x = np.arange(100).reshape(25, 4)
         options = dict(base=2, loop=6, depsilon=0.2, batch_ave=3,
                        min_correlation=0.5, plot=False)
-        for func in (ex.calc_dimension_capacity, ex.calc_dimension_information,
-                     ex.calc_dimension_correlation):
+        for func in (ex.fractal.capacity, ex.fractal.information,
+                     ex.fractal.correlation):
             with self.subTest(func=func.__name__):
                 result = func(x.tolist(), **options)
                 self.assertTrue(np.isfinite(result))

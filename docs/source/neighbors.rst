@@ -21,7 +21,7 @@ by default and accept ``dtype=np.float32`` for single precision.
    model.solve_n_times(200, record_trajectory=False)
    _, trajectory = model.solve_n_times(600)
    x = trajectory[:, 0]
-   options = dict(T=1, D_max=8, plot=False)
+   options = dict(T=1, D_max=8)
    d_fnn, percentages = ex.dimension.fnn(x, **options)
    d_afn, (e1, e2) = ex.dimension.afn(x, **options)
    random.seed(7)
@@ -95,7 +95,7 @@ is still returned. Constant input raises ``ValueError``.
 False nearest neighbors
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-.. autofunction:: est_dimension_w_fnn
+.. autofunction:: hundun.exploration.dimension.fnn
 
    Unpack the result or read ``result.dimension`` and ``result.percentages``.
    Use Euclidean distances and the standard deviation :math:`\sigma_x`.
@@ -115,7 +115,7 @@ False nearest neighbors
 Averaged false neighbors
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. autofunction:: est_dimension_w_afn
+.. autofunction:: hundun.exploration.dimension.afn
 
    Use Chebyshev distances. Average over extendable rows at each dimension:
 
@@ -138,7 +138,7 @@ Averaged false neighbors
 Wayland translation error
 --------------------------
 
-.. autofunction:: est_dimension_w_wayland
+.. autofunction:: hundun.exploration.dimension.wayland
 
    Unpack the result or read ``result.dimension`` and ``result.scores``.
    For a delay vector :math:`X_i`, the displacement horizon is
@@ -170,9 +170,9 @@ Wayland translation error
    coordinate, even when the embedding delay is two.
 
    >>> import numpy as np
-   >>> from hundun.exploration import est_dimension_w_wayland
-   >>> dim, scores = est_dimension_w_wayland(
-   ...     np.arange(15), T=2, D_max=3, tau=3, K=2, Q=1, M=8, plot=False)
+   >>> from hundun.exploration import dimension
+   >>> dim, scores = dimension.wayland(
+   ...     np.arange(15), T=2, D_max=3, tau=3, K=2, Q=1, M=8)
    >>> dim, scores.tolist()
    (1, [0.0, 0.0, 0.0])
 

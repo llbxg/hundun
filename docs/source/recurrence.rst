@@ -42,7 +42,9 @@ Recurrence images
 
    For a graded image, pass a function of the distances for pairs
    with row indices i < j. Supply any extra arguments by keyword.
-   Omit both thresholds when using a custom rule.
+   Omit both thresholds when using a custom rule. For a single sample,
+   the result is a zero pixel and the rule is skipped. The output has
+   shape ``(N, N)`` and memory use grows quadratically.
 
    >>> def graded(ds, factor):
    ...     return ds * factor
@@ -79,15 +81,15 @@ The periodic orbit repeats every 40 samples, so its dark bands occur
 at that spacing. For the Hénon orbit the returns are irregular. Each
 panel uses its own maximum distance.
 
-Existing interfaces
--------------------
+Thresholds and distances
+------------------------
 
 .. autofunction:: recurrence_matrix
 
    This function requires an absolute radius and is also available as
    ``hundun.recurrence_matrix``.
 
-.. autofunction:: simple_threshold
+.. autofunction:: hundun.exploration.recurrence.simple_threshold
 
    Given a nonempty distance vector ``ds`` and relative threshold
    ``theta``, let :math:`d_{\max}` be its maximum. For positive maximum
@@ -99,32 +101,5 @@ Existing interfaces
       d_{ij}=\|\mathbf{x}_i-\mathbf{x}_j\|_2.
 
    Equality maps to zero. All-zero input is returned unchanged.
-
-.. autofunction:: calc_recurrence_plot
-
-   Supply a scalar series ``(N,)`` or a point sequence ``(N, D)``.
-   A single sample produces a zero pixel without calling the rule.
-   A custom ``rule`` receives the vector of
-   distances for pairs :math:`i<j` plus any extra arguments. Return one
-   value per pair. The output is a symmetric floating-point array of
-   shape ``(N, N)``. Memory use grows quadratically.
-
-   >>> import numpy as np
-   >>> from hundun.exploration import calc_recurrence_plot
-   >>> X = np.array([[0.], [1.], [3.]])
-   >>> def within(ds, radius):
-   ...     return (ds <= radius).astype(float)
-   >>> calc_recurrence_plot(X, within, radius=1).tolist()
-   [[0.0, 1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
-
-   Here one marks a close off-diagonal pair. The diagonal remains zero
-   because the rule only receives distinct pairs.
-
-.. autofunction:: show_recurrence_plot
-
-   Compute and display the matrix with the origin at the lower left.
-   Return the same matrix after closing the figure. ``cmap=True`` adds
-   a color bar. To select a color map explicitly, use ``imshow`` as
-   above. Supply ``path_save_plot`` to save the figure before display.
 
 See `Recurrence Plots of Dynamical Systems <https://doi.org/10.1209/0295-5075/4/9/004>`_.

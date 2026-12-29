@@ -14,10 +14,10 @@ class FNNResult(NamedTuple):
     percentages: _np.ndarray
 
 
-def est_dimension_w_fnn(u_seq, T, D_max=10,
-                        threshold_R=10, threshold_A=2, threshold_percent=1,
-                        plot=True, path_save_plot=None,
-                        *, theiler=0, dtype=_np.float64):
+def fnn(u_seq, T, D_max=10,
+        threshold_R=10, threshold_A=2, threshold_percent=1,
+        plot=False, path_save_plot=None,
+        *, theiler=0, dtype=_np.float64):
     """Estimate embedding dimension from false neighbor percentages."""
     expansions = _neighbor_expansions(
         u_seq, T, D_max, metric="euclidean", theiler=theiler, dtype=dtype)

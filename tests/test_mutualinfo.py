@@ -4,7 +4,7 @@ from unittest.mock import patch
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 
-from hundun.exploration import est_lag_w_mi, mutual_info
+from hundun.exploration import delay, mutual_info
 
 
 class TestMutualInformation(unittest.TestCase):
@@ -23,16 +23,16 @@ class TestMutualInformation(unittest.TestCase):
         result = mutual_info(samples, 3)
         assert_allclose(result[:, 0], [0.419973094, 0, 0.251629167])
         assert_array_equal(result[:, 1], np.zeros(3))
-        self.assertEqual(est_lag_w_mi(samples, 3, plot=False), [2, None])
+        self.assertEqual(delay.mi(samples, 3, plot=False), [2, None])
 
     def test_no_interior_minimum(self):
-        self.assertEqual(est_lag_w_mi([0, 1], 1, plot=False), [None])
-        self.assertEqual(est_lag_w_mi(np.arange(5), 4, plot=False), [None])
+        self.assertEqual(delay.mi([0, 1], 1, plot=False), [None])
+        self.assertEqual(delay.mi(np.arange(5), 4, plot=False), [None])
 
     def test_plot_uses_sample_lags_and_skips_missing_minima(self):
         samples = np.column_stack(([0, 1, 0, 1, 1, 0], np.ones(6)))
-        with patch("hundun.exploration._mutualinfo._Drawing") as drawing:
-            self.assertEqual(est_lag_w_mi(samples, 3), [2, None])
+        with patch("hundun.exploration.delay._Drawing") as drawing:
+            self.assertEqual(delay.mi(samples, 3, plot=True), [2, None])
         axes = drawing.return_value[0, 0]
         assert_array_equal(axes.plot.call_args.args[0], [1, 2, 3])
         axes.scatter.assert_called_once()

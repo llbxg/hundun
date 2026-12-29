@@ -38,11 +38,11 @@ def _translation_score(points, tau, k, trials, count, window):
     return _np.nanmedian(by_trial, axis=1).mean()
 
 
-def est_dimension_w_wayland(u_seq, T, D_max=10,
-                            tau=5, K=4, Q=10, M=51,
-                            reshape=True,
-                            plot=True, path_save_plot=None,
-                            *, theiler=0, dtype=_np.float64):
+def wayland(u_seq, T, D_max=10,
+            tau=5, K=4, Q=10, M=51,
+            reshape=True,
+            plot=False, path_save_plot=None,
+            *, theiler=0, dtype=_np.float64):
     """Find the dimension minimizing the average trial median error.
 
     Parameters
@@ -63,7 +63,7 @@ def est_dimension_w_wayland(u_seq, T, D_max=10,
         Distinct reference rows sampled per trial using Python's random module.
     reshape : bool, default=True
         Accept vectors as single-column series. False requires a matrix.
-    plot : bool, default=True
+    plot : bool, default=False
         Display the translation error curve.
     path_save_plot : path-like, optional
         Save the plot before displaying it.

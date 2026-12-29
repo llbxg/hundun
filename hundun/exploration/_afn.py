@@ -14,10 +14,10 @@ class AFNResult(NamedTuple):
     ratios: List[_np.ndarray]
 
 
-def est_dimension_w_afn(u_seq, T, D_max=10,
-                        threshold_E1=0.9, threshold_E2=1,
-                        plot=True, path_save_plot=None,
-                        *, theiler=0, dtype=_np.float64):
+def afn(u_seq, T, D_max=10,
+        threshold_E1=0.9, threshold_E2=1,
+        plot=False, path_save_plot=None,
+        *, theiler=0, dtype=_np.float64):
     """Estimate embedding dimensions from two distance ratios."""
     expansions = _neighbor_expansions(
         u_seq, T, D_max, metric="chebyshev", theiler=theiler, dtype=dtype,

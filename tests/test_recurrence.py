@@ -20,7 +20,7 @@ class TestRecurrence(unittest.TestCase):
         np.testing.assert_array_equal(matrix, [[1, 1, 0],
                                                [1, 1, 1],
                                                [0, 1, 1]])
-        pixels = ex.calc_recurrence_plot(points, theta=0.5)
+        pixels = recurrence.image(points, theta=0.5)
         self.assertEqual(pixels.dtype, np.float64)
         np.testing.assert_array_equal(pixels, (~matrix) * 255)
 
@@ -29,11 +29,11 @@ class TestRecurrence(unittest.TestCase):
         np.testing.assert_array_equal(ex.recurrence_matrix(x, 0),
                                       np.equal.outer(x, x))
         self.assertTrue(ex.recurrence_matrix(x, 0, dtype=np.float32).all())
-        self.assertFalse(ex.calc_recurrence_plot([1, 1, 1]).any())
+        self.assertFalse(recurrence.image([1, 1, 1]).any())
 
     def test_one_sample(self):
         np.testing.assert_array_equal(ex.recurrence_matrix([2], 0), [[True]])
-        np.testing.assert_array_equal(ex.calc_recurrence_plot([2]), [[0.]])
+        np.testing.assert_array_equal(recurrence.image([2]), [[0.]])
 
     def test_custom_rule_receives_condensed_distances_and_arguments(self):
         def rule(ds, factor, offset):
@@ -41,8 +41,8 @@ class TestRecurrence(unittest.TestCase):
             return factor * ds + offset
 
         with patch('hundun.utils.Drawing.show'):
-            pixels = ex.show_recurrence_plot([0, 1, 3], rule, True, None,
-                                             2, offset=1)
+            pixels = recurrence.show([0, 1, 3], rule=rule, colorbar=True,
+                                     factor=2, offset=1)
         np.testing.assert_array_equal(pixels, [[0, 3, 7],
                                                [3, 0, 5],
                                                [7, 5, 0]])
@@ -58,7 +58,7 @@ class TestRecurrence(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ex.recurrence_matrix(samples, 1)
             with self.assertRaises(ValueError):
-                ex.calc_recurrence_plot(samples)
+                recurrence.image(samples)
 
 
 class TestGroupedRecurrence(unittest.TestCase):
@@ -70,7 +70,8 @@ class TestGroupedRecurrence(unittest.TestCase):
             pixels = recurrence.image(x, **options)
             np.testing.assert_array_equal(matrix, expected)
             np.testing.assert_array_equal(pixels, (~expected) * 255)
-            np.testing.assert_array_equal(pixels, ex.calc_recurrence_plot(x))
+            np.testing.assert_array_equal(
+                pixels, recurrence.image(x, rule=recurrence.simple_threshold))
 
     def test_relative_threshold_and_zero_distances(self):
         for x in ([0], [1, 1, 1]):
@@ -94,8 +95,14 @@ class TestGroupedRecurrence(unittest.TestCase):
 
         x = [0, 1, 3]
         pixels = recurrence.image(x, rule=graded, factor=2)
-        np.testing.assert_array_equal(pixels, ex.calc_recurrence_plot(
-            x, graded, factor=2))
+        np.testing.assert_array_equal(pixels, [[0, 2, 6],
+                                               [2, 0, 4],
+                                               [6, 4, 0]])
+
+    def test_threshold_rule(self):
+        ds = np.array([0., 1., 2.])
+        np.testing.assert_array_equal(recurrence.simple_threshold(ds),
+                                      [0, 0, 255])
 
     @patch.dict(config_drawing, {"font.family": ["DejaVu Sans"]})
     @plt.rc_context()

@@ -36,6 +36,36 @@ build and test commands.
 Updating older examples
 -----------------------
 
+For time series analysis, use ``import hundun.exploration as ex``.
+The estimators in ``delay``, ``dimension`` and ``fractal`` now default to
+``plot=False``. Set ``plot=True`` to display a scan or save it with
+``path_save_plot``. The following replacements apply to imports from
+both ``hundun`` and ``hundun.exploration``.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Previous name
+     - Current call
+   * - ``acf``, ``mutual_info``, ``bartlett``
+     - ``ex.acf``, ``ex.mutual_info``, ``ex.bartlett``
+   * - ``est_lag_w_acf``, ``est_lag_w_mi``
+     - ``ex.delay.acf``, ``ex.delay.mi``
+   * - ``est_dimension_w_fnn``, ``est_dimension_w_afn``, ``est_dimension_w_wayland``
+     - ``ex.dimension.fnn``, ``ex.dimension.afn``, ``ex.dimension.wayland``
+   * - ``calc_dimension_capacity``, ``calc_dimension_information``, ``calc_dimension_correlation``
+     - ``ex.fractal.capacity``, ``ex.fractal.information``, ``ex.fractal.correlation``
+   * - ``calc_recurrence_plot(X, rule)``
+     - ``ex.recurrence.image(X, rule=rule)``
+   * - ``show_recurrence_plot(X, cmap=True)``
+     - ``ex.recurrence.show(X, colorbar=True, cmap="viridis")``
+   * - ``simple_threshold``
+     - ``ex.recurrence.simple_threshold``
+
+Pass custom recurrence rule arguments by keyword. If a rule needs
+a reserved keyword such as ``radius``, bind it with ``functools.partial``
+before passing the rule to ``image`` or ``show``.
+
 .. list-table::
    :header-rows: 1
    :widths: 34 66
@@ -87,22 +117,22 @@ Updating older examples
        error now includes the reference displacement. Set the random
        seed again to repeat a run with the new sampling range.
    * - Removed ``fnn``
-     - Use ``est_dimension_w_fnn(x, T=50)`` for the old default delay.
+     - Use ``ex.dimension.fnn(x, T=50)`` for the old default delay.
        Read ``.dimension`` and ``.percentages`` from the result.
    * - Removed ``afn``
-     - Use ``est_dimension_w_afn(x, T=1).ratios`` for the two curves.
+     - Use ``ex.dimension.afn(x, T=1).ratios`` for the two curves.
        The result also provides ``.dimensions``.
    * - Removed ``wayland``
-     - Use ``est_dimension_w_wayland(x, T=1, plot=False).scores``.
+     - Use ``ex.dimension.wayland(x, T=1, plot=False).scores``.
        Rename ``reshapemode`` to ``reshape``. All three estimators still
        support tuple unpacking. See :doc:`neighbors`.
    * - Removed ``get_bottom`` and ``get_minidx_below_seq``
-     - Use ``est_lag_w_mi`` or ``est_lag_w_acf`` for delays in samples.
+     - Use ``ex.delay.mi`` or ``ex.delay.acf`` for delays in samples.
        For arbitrary curves, use ``scipy.signal.argrelmin`` or
        ``np.flatnonzero(values < thresholds)`` on each column. Check for
        empty results before selecting the first index.
    * - Removed ``calc_correlation_dimention_w_gp``
-     - :func:`~hundun.exploration.calc_dimension_correlation` returns a
+     - :func:`~hundun.exploration.fractal.correlation` returns a
        scalar and uses different scaling and window selection. See
        :ref:`gp-migration` for access to intermediate values.
 
@@ -140,7 +170,7 @@ Wayland prediction horizon
 --------------------------
 
 The earlier formula used :math:`x(t+\tau T)-x(t)`. Both the original
-Python implementation and :func:`~hundun.exploration.est_dimension_w_wayland`
+Python implementation and :func:`~hundun.exploration.dimension.wayland`
 measure ``tau`` directly in rows of the input series. Keep the same
 arguments to retain the prediction horizon of an existing script.
 

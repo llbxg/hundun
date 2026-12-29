@@ -7,7 +7,7 @@ from scipy.spatial.distance import pdist, squareform
 from .._validation import as_timeseries
 from ..utils._draw import Drawing
 
-__all__ = ['matrix', 'image', 'show']
+__all__ = ['matrix', 'image', 'show', 'simple_threshold']
 
 
 def _near(X, radius, theta, dtype):
@@ -44,11 +44,11 @@ def matrix(X, radius=None, *, theta=None, dtype=np.float64):
     return result
 
 
-def _rule_image(points, rule, args, kwargs, dtype):
+def _rule_image(points, rule, kwargs):
     if len(points) == 1:
-        return np.zeros((1, 1), dtype=dtype)
+        return np.zeros((1, 1), dtype=points.dtype)
     distances = pdist(points)
-    pixels = np.asarray(rule(distances, *args, **kwargs), dtype=dtype)
+    pixels = np.asarray(rule(distances, **kwargs), dtype=points.dtype)
     return squareform(np.broadcast_to(pixels, distances.shape))
 
 
@@ -66,7 +66,7 @@ def image(X, radius=None, *, theta=None, rule=None, dtype=np.float64,
         if not callable(rule):
             raise TypeError("rule must be callable")
         points = as_timeseries(X, dtype=dtype)
-        return _rule_image(points, rule, (), rule_kwargs, points.dtype)
+        return _rule_image(points, rule, rule_kwargs)
     if rule_kwargs:
         raise TypeError("Extra keyword arguments require a custom rule")
     far = ~_near(X, radius, theta, dtype)
@@ -99,7 +99,6 @@ def show(X, radius=None, *, theta=None, rule=None, dtype=np.float64,
     return _display(pixels, cmap, colorbar, path_save_plot)
 
 
-# Existing entry points retain their positional arguments and rule keywords.
 def recurrence_matrix(X, radius, *, dtype=np.float64):
     """Return a boolean matrix of pairs within an absolute Euclidean radius."""
     if radius is None:
@@ -112,15 +111,3 @@ def simple_threshold(ds, theta=0.5):
     if (d_max := np.max(ds)) != 0:
         return (ds / d_max > theta) * 255
     return ds
-
-
-def calc_recurrence_plot(u_seq, rule=simple_threshold, *params, **kargs):
-    """Build a square recurrence image from a point sequence."""
-    return _rule_image(as_timeseries(u_seq), rule, params, kargs, np.float64)
-
-
-def show_recurrence_plot(u_seq, rule=simple_threshold, cmap=False,
-                         path_save_plot=None, *params, **kargs):
-    """Show a recurrence image and return its pixel values."""
-    pixels = calc_recurrence_plot(u_seq, rule, *params, **kargs)
-    return _display(pixels, None, cmap, path_save_plot)

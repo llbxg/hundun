@@ -7,14 +7,6 @@ utils
 from .systems import *  # noqa:
 from .systems import CoupledSystem, DiffusiveCoupling
 from .synchronization import phase, phase_locking_value, synchronization_error
-# Keep grouped modules under exploration and preserve direct imports.
-from .exploration import (  # noqa: F401
-    acf, bartlett, mutual_info, est_lag_w_acf, est_lag_w_mi,
-    est_dimension_w_fnn, est_dimension_w_afn, est_dimension_w_wayland,
-    calc_dimension_capacity, calc_dimension_information,
-    calc_dimension_correlation, calc_recurrence_plot, show_recurrence_plot,
-    simple_threshold,
-)
 from .exploration import (box_counts, count_pairs, embedding, knn, lagged_pair,
                           recurrence_matrix, scaling_fit)
 from .lyapunov import calc_les, calc_lyapunov_dimension

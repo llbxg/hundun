@@ -21,10 +21,10 @@ class TestDimensions(unittest.TestCase):
         options = dict(base=np.log(4), depsilon=np.log(2), loop=1,
                        batch_ave=2, scale_down=False, plot=False)
         entropy = -0.75 * np.log2(0.75) + 0.5
-        self.assertAlmostEqual(ex.calc_dimension_capacity(points, **options),
+        self.assertAlmostEqual(ex.fractal.capacity(points, **options),
                                0.75)
         self.assertAlmostEqual(
-            ex.calc_dimension_information(points, **options),
+            ex.fractal.information(points, **options),
             0.75 * entropy)
 
     def test_block_counts_against_all_pairs(self):
@@ -46,7 +46,7 @@ class TestDimensions(unittest.TestCase):
         options = dict(base=-np.log(0.75), depsilon=np.log(2), loop=2,
                        batch_ave=2, plot=False, scale_down=False)
         points = [0, 0, 1]
-        result = ex.calc_dimension_correlation(points, **options)
+        result = ex.fractal.correlation(points, **options)
         self.assertAlmostEqual(result, np.log2(3))
         radii = np.array([3, 1.5, 0.75])
         integrals = 2 * ex.count_pairs(points, radii) / len(points)**2
@@ -56,7 +56,7 @@ class TestDimensions(unittest.TestCase):
 
     def test_zero_counts_give_no_fit(self):
         with np.errstate(all="raise"):
-            result = ex.calc_dimension_correlation(
+            result = ex.fractal.correlation(
                 [0, 1], base=3, loop=2, batch_ave=2, plot=False)
         self.assertTrue(np.isnan(result))
 
@@ -64,6 +64,6 @@ class TestDimensions(unittest.TestCase):
         for options in (dict(batch_ave=1), dict(batch_ave=252),
                         dict(depsilon=0), dict(base=np.inf)):
             with self.assertRaises(ValueError):
-                ex.calc_dimension_capacity([0, 1], plot=False, **options)
+                ex.fractal.capacity([0, 1], plot=False, **options)
         with self.assertRaises(ValueError):
-            ex.calc_dimension_capacity([1, 1], plot=False)
+            ex.fractal.capacity([1, 1], plot=False)

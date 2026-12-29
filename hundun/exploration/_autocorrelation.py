@@ -1,14 +1,8 @@
-from itertools import cycle as _cycle
-
-import matplotlib as _mpl
 import numpy as _np
-
 from scipy.stats import norm as _norm
 
 from ._embedding import _lagged_pair
-from ._selection import _first_match
 from .._validation import as_integer, as_timeseries
-from ..utils import Drawing as _Drawing
 
 
 def acf(u_seq, tau, *, dtype=_np.float64):
@@ -104,37 +98,3 @@ def bartlett(seq, alpha=0.95, *, n_samples=None):
     sums = _np.zeros_like(rho)
     sums[2:] = _np.cumsum(rho[1:-1] ** 2, axis=0)
     return _norm.ppf(alpha) * _np.sqrt((1 + 2 * sums) / n_samples)
-
-
-def est_lag_w_acf(u_seq, tau_max, alpha=0.95,
-                  plot=True, path_save_plot=None, *, dtype=_np.float64):
-    """Return the first positive Bartlett crossing per column or None."""
-    rho_seq = acf(u_seq, tau_max, dtype=dtype)
-    thresholds = bartlett(rho_seq, alpha, n_samples=len(u_seq))
-    crossings = rho_seq[1:] < thresholds[1:]
-    idx_list = [_first_match(column, offset=1) for column in crossings.T]
-
-    if plot:
-        color = _cycle(_mpl.rcParams['axes.prop_cycle'])
-        d = _Drawing()
-        for i, idx in enumerate(idx_list):
-            c = next(color)['color']
-            d[0, 0].plot(thresholds[:, i],
-                         label=f'Bartlett threshold - {i}', color=c,
-                         linestyle='dashed')
-            d[0, 0].stem(rho_seq[:, i], label=f'acf - {i}',
-                         markerfmt='.', linefmt=c)
-            if idx is not None:
-                d[0, 0].scatter(idx, rho_seq[idx, i],
-                                zorder=10, marker='o', color='red', s=20)
-
-        d[0, 0].legend()
-        d[0, 0].set_axis_label('Time~lag', 'Correlation~coefficient')
-        if tau_max > 1:
-            d[0, 0].set_xlim(0, tau_max-1)
-        if path_save_plot is not None:
-            d.save(path_save_plot)
-        d.show()
-        d.close()
-
-    return idx_list

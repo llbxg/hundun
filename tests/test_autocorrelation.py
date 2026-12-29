@@ -4,7 +4,7 @@ from unittest.mock import patch
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 
-from hundun.exploration import acf, bartlett, est_lag_w_acf
+from hundun.exploration import acf, bartlett, delay
 
 
 class TestAutocorrelation(unittest.TestCase):
@@ -36,8 +36,8 @@ class TestAutocorrelation(unittest.TestCase):
                 acf([0, 1, 2], tau)
 
     def test_lag_estimator_plot(self):
-        with patch("hundun.exploration._autocorrelation._Drawing.show"):
-            result = est_lag_w_acf([0, 1, 2, 3], tau_max=4)
+        with patch("hundun.exploration.delay._Drawing.show"):
+            result = delay.acf([0, 1, 2, 3], tau_max=4, plot=True)
         self.assertEqual(result, [1])
 
 
@@ -55,19 +55,19 @@ class TestBartlett(unittest.TestCase):
         full = bartlett(acf(x, 100))
         assert_allclose(short, full[:20])
         for count in (20, 50, 100):
-            self.assertEqual(est_lag_w_acf(x, count, plot=False), [13])
+            self.assertEqual(delay.acf(x, count, plot=False), [13])
 
     def test_full_scan_preserves_positional_alpha(self):
         rho = np.array([[1.], [0.5]])
         assert_allclose(bartlett(rho, 0.975), 1.959963984540054 / np.sqrt(2))
 
     def test_short_scans(self):
-        self.assertEqual(est_lag_w_acf([0, 1], 1, plot=False), [None])
-        self.assertEqual(est_lag_w_acf([0, 1], 2, plot=False), [1])
+        self.assertEqual(delay.acf([0, 1], 1, plot=False), [None])
+        self.assertEqual(delay.acf([0, 1], 2, plot=False), [1])
 
     def test_missing_crossing_in_one_column(self):
-        with patch("hundun.exploration._autocorrelation._Drawing.show"):
-            result = est_lag_w_acf([[0, 1], [1, 1], [2, 1]], 3)
+        with patch("hundun.exploration.delay._Drawing.show"):
+            result = delay.acf([[0, 1], [1, 1], [2, 1]], 3, plot=True)
         self.assertEqual(result, [1, None])
 
     def test_invalid_sample_count(self):

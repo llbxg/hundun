@@ -10,22 +10,27 @@ from hundun.exploration._selection import _first_match
 
 
 class TestExplorationAPI(unittest.TestCase):
-    def test_grouped_estimators_preserve_existing_calls(self):
-        from hundun.exploration import delay, dimension, fractal
+    @patch('hundun.utils.Drawing.show')
+    def test_estimators_do_not_plot_by_default(self, show):
+        x = np.arange(24)
+        for estimator in (ex.delay.acf, ex.delay.mi):
+            estimator(x, tau_max=4)
+        for estimator in (ex.dimension.fnn, ex.dimension.afn):
+            estimator(x, T=1, D_max=2)
+        ex.dimension.wayland(x, T=1, M=4, D_max=2)
+        for estimator in (ex.fractal.capacity, ex.fractal.information,
+                          ex.fractal.correlation):
+            estimator(x, loop=4, batch_ave=2, base=2)
+        show.assert_not_called()
 
-        for module in (delay, dimension, fractal):
-            self.assertFalse(hasattr(hd, module.__name__.split('.')[-1]))
-        for grouped, original in (
-            (delay.acf, ex.est_lag_w_acf),
-            (delay.mi, ex.est_lag_w_mi),
-            (dimension.fnn, ex.est_dimension_w_fnn),
-            (dimension.afn, ex.est_dimension_w_afn),
-            (dimension.wayland, ex.est_dimension_w_wayland),
-            (fractal.capacity, ex.calc_dimension_capacity),
-            (fractal.information, ex.calc_dimension_information),
-            (fractal.correlation, ex.calc_dimension_correlation),
-        ):
-            self.assertIs(grouped, original)
+    def test_public_namespaces(self):
+        for name in ('delay', 'dimension', 'fractal', 'recurrence',
+                     'acf', 'bartlett', 'mutual_info'):
+            self.assertIn(name, ex.__all__)
+            self.assertFalse(hasattr(hd, name))
+        for name in ('embedding', 'lagged_pair', 'knn', 'box_counts',
+                     'count_pairs', 'scaling_fit', 'recurrence_matrix'):
+            self.assertIs(getattr(hd, name), getattr(ex, name))
 
     def test_delay_estimates_are_distinct_from_scans(self):
         x = [0, 1, 0, 1, 1, 0]
@@ -36,7 +41,12 @@ class TestExplorationAPI(unittest.TestCase):
 
     def test_retired_names_are_not_exported(self):
         retired = ('fnn', 'afn', 'wayland', 'calc_correlation_dimention_w_gp',
-                   'get_bottom', 'get_minidx_below_seq')
+                   'get_bottom', 'get_minidx_below_seq', 'simple_threshold',
+                   'est_lag_w_acf', 'est_lag_w_mi', 'est_dimension_w_fnn',
+                   'est_dimension_w_afn', 'est_dimension_w_wayland',
+                   'calc_dimension_capacity', 'calc_dimension_information',
+                   'calc_dimension_correlation', 'calc_recurrence_plot',
+                   'show_recurrence_plot')
         for module in (hd, ex):
             for name in retired:
                 self.assertNotIn(name, module.__all__)
@@ -50,13 +60,13 @@ class TestExplorationAPI(unittest.TestCase):
     def test_result_fields_and_figure_cleanup(self, show):
         before = plt.get_fignums()
         x = np.arange(12)
-        fnn = ex.est_dimension_w_fnn(x, T=1, D_max=2)
+        fnn = ex.dimension.fnn(x, T=1, D_max=2, plot=True)
         dimension, percentages = fnn
         self.assertIs(type(dimension), int)
         self.assertEqual(fnn.dimension, dimension)
         self.assertIs(fnn.percentages, percentages)
         self.assertEqual(plt.get_fignums(), before)
-        afn = ex.est_dimension_w_afn(x, T=1, D_max=2)
+        afn = ex.dimension.afn(x, T=1, D_max=2, plot=True)
         dimensions, ratios = afn
         self.assertEqual(afn.dimensions, dimensions)
         self.assertIs(afn.ratios, ratios)

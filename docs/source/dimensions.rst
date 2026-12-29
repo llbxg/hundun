@@ -14,7 +14,7 @@ estimates over several scale ranges before interpreting a dimension.
 
    X = Henon.get_u_seq(1000, u0=[0, 0], T_0=500)
    scan = dict(base=4, depsilon=0.05, loop=50, batch_ave=8,
-               min_correlation=0.99, plot=False)
+               min_correlation=0.99)
    d0 = ex.fractal.capacity(X, **scan)
    d1 = ex.fractal.information(X, **scan)
    d2 = ex.fractal.correlation(X, **scan)
@@ -26,7 +26,7 @@ They are specific to this finite trajectory and choice of scales.
 Scale selection
 ---------------
 
-The three ``calc_dimension_*`` functions return a single float and
+The three ``fractal.*`` functions return a single float and
 share these options.
 
 * ``u_seq`` has one point per row. A scalar series may have shape ``(N,)``.
@@ -110,7 +110,7 @@ select the window with the highest qualifying correlation. They return
 the **mean of the pointwise ratios** in that window. If no window
 qualifies, the first window is used.
 
-.. autofunction:: calc_dimension_capacity
+.. autofunction:: hundun.exploration.fractal.capacity
 
    The capacity estimate uses the number of occupied boxes.
 
@@ -119,7 +119,7 @@ qualifies, the first window is used.
       B(\epsilon)=\sum_i \mathbf{1}_{n_i>0},\qquad
       d_0(\epsilon)=\frac{\ln B(\epsilon)}{\ln(1/\epsilon)}.
 
-.. autofunction:: calc_dimension_information
+.. autofunction:: hundun.exploration.fractal.information
 
    The information estimate weights boxes by their occupancy.
 
@@ -152,7 +152,7 @@ Correlation integral
    :math:`(N-W)(N-W-1)/2` when :math:`0\le W<N-1`. The existing
    dimension estimator uses :math:`2M_0(r)/N^2`.
 
-.. autofunction:: calc_dimension_correlation
+.. autofunction:: hundun.exploration.fractal.correlation
 
    For Euclidean distances between distinct rows, the implementation uses
 

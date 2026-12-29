@@ -18,8 +18,8 @@ for panel, delay in enumerate(range(1, 23, 3), start=1):
     ax.plot(*E.T, lw=0.6)
     ax.set_title(f"T = {delay}")
 
-lags = ex.est_lag_w_acf(U, tau_max=80, plot=False)
-mi_lags = ex.est_lag_w_mi(U, tau_max=80, plot=False)
+lags = ex.delay.acf(U, tau_max=80)
+mi_lags = ex.delay.mi(U, tau_max=80)
 print("ACF indices", lags)
 print("MI delays", mi_lags)
 fig, axes = plt.subplots(2, 1, constrained_layout=True)
@@ -30,9 +30,9 @@ axes[1].set(xlabel="Lag in samples", ylabel="Information scan")
 axes[0].legend(["x", "y", "z"])
 
 random.seed(42)
-for scan, delay in [(ex.est_dimension_w_fnn, 10),
-                    (ex.est_dimension_w_afn, 1),
-                    (ex.est_dimension_w_wayland, 1)]:
-    dimension, curves = scan(x, T=delay, plot=False)
+for scan, delay in [(ex.dimension.fnn, 10),
+                    (ex.dimension.afn, 1),
+                    (ex.dimension.wayland, 1)]:
+    dimension, curves = scan(x, T=delay)
     print(scan.__name__, dimension)
 plt.show()
