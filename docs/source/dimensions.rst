@@ -53,6 +53,34 @@ share these options.
   Set ``path_save_plot`` to save that figure. Inspect the range between
   coarse boxes and saturation at the sample count.
 
+Local linear fits
+-----------------
+
+.. autofunction:: scaling_fit
+
+   For a power law :math:`C(r)=A r^D`, use :math:`x=\ln r` and
+   :math:`y=\ln C(r)`. Each fit then estimates :math:`D` as its slope
+   and :math:`\ln A` as its intercept.
+
+   >>> import numpy as np
+   >>> import hundun as hd
+   >>> r = np.array([0.125, 0.25, 0.5, 1.0])
+   >>> C = 0.5 * r**2
+   >>> fit = hd.scaling_fit(np.log(r), np.log(C), window=3)
+   >>> fit.intervals.tolist()
+   [[0, 3], [1, 4]]
+   >>> fit.slopes.round(6).tolist()
+   [2.0, 2.0]
+   >>> np.testing.assert_allclose(fit.intercepts, np.log(0.5))
+   >>> np.testing.assert_allclose(fit.correlations, 1.0)
+   >>> start, stop = fit.intervals[1]
+   >>> r[start:stop].tolist()
+   [0.25, 0.5, 1.0]
+
+   Inspect slope stability over neighboring windows before selecting a
+   range. Two distinct points always give an absolute correlation of one
+   when both coordinates vary.
+
 Box measures
 ------------
 

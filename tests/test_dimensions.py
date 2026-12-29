@@ -5,7 +5,6 @@ import numpy as np
 
 from hundun import exploration as ex
 from hundun.exploration._measures import correlation_integrals
-from hundun.exploration._scaling import scaling_fits
 
 
 class TestDimensions(unittest.TestCase):
@@ -38,9 +37,9 @@ class TestDimensions(unittest.TestCase):
             np.testing.assert_allclose(actual, expected)
 
     def test_last_window_can_be_the_only_fit(self):
-        correlations, slopes = scaling_fits(np.arange(4), [0, 0, 0, 2], 2)
-        np.testing.assert_allclose(correlations, [np.nan, np.nan, 1])
-        np.testing.assert_allclose(slopes, [np.nan, np.nan, 2])
+        fit = ex.scaling_fit(np.arange(4), [0, 0, 0, 2], 2)
+        np.testing.assert_allclose(fit.correlations, [np.nan, np.nan, 1])
+        np.testing.assert_allclose(fit.slopes, [np.nan, np.nan, 2])
 
     def test_correlation_uses_last_window_and_excludes_self(self):
         # Radii 3, 1.5, 0.75 contain 3, 3, 1 unordered pairs.

@@ -5,7 +5,7 @@ import numpy as _np
 from .._validation import as_integer, as_timeseries
 from ..utils import Drawing as _Drawing
 from ._measures import _box_counts, correlation_integrals
-from ._scaling import scaling_fits
+from ._scaling import _scaling_fit
 
 
 class _DimensionResult(_NamedTuple):
@@ -63,7 +63,8 @@ def _estimate(u_seq, q, depsilon, base, loop, min_correlation, scale_down,
 
     ratios = _np.full_like(x, _np.nan)
     _np.divide(y, x, out=ratios, where=x != 0)
-    correlations, slopes = scaling_fits(x, y, batch_ave)
+    fit = _scaling_fit(x, y, batch_ave)
+    correlations, slopes = fit.correlations, fit.slopes
     valid = correlations >= min_correlation
     idx = int(_np.argmax(_np.where(valid, correlations, -_np.inf)))
     if q == 2:

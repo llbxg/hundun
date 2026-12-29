@@ -6,7 +6,7 @@ import numpy as _np
 
 from .._validation import as_timeseries
 from ._measures import correlation_integrals
-from ._scaling import scaling_fits
+from ._scaling import _scaling_fit
 
 
 def calc_correlation_dimention_w_gp(e_seq,
@@ -29,7 +29,8 @@ def calc_correlation_dimention_w_gp(e_seq,
     crs = correlation_integrals(e_seq, rs)
     log_cr = _np.full_like(crs, _np.nan)
     _np.log(crs, out=log_cr, where=crs > 0)
-    correlations, slopes = scaling_fits(_np.log(rs), log_cr, batch_ave)
+    fit = _scaling_fit(_np.log(rs), log_cr, batch_ave)
+    correlations, slopes = fit.correlations, fit.slopes
     valid = correlations >= 0.999
     slope = slopes[_np.nanargmax(correlations)] if valid.any() else None
     return slope, rs, crs
