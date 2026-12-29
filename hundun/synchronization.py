@@ -3,24 +3,18 @@
 import numpy as np
 from scipy.signal import hilbert
 
-
-def _samples(values, ndim=(1,)):
-    x = np.asarray(values)
-    if x.dtype.kind not in "iuf":
-        raise TypeError("Expected real samples")
-    if x.ndim not in ndim or not x.size or not np.isfinite(x).all():
-        raise ValueError("Expected nonempty finite samples with valid dimensions")
-    return x.astype(np.result_type(x.dtype, np.float32), copy=False)
+from ._validation import as_samples
 
 
-def _aligned(x, y, ndim=(1,)):
-    x, y = _samples(x, ndim), _samples(y, ndim)
+def _aligned(x, y, *, dtype):
+    x = as_samples(x, dtype=dtype)
+    y = as_samples(y, dtype=dtype)
     if x.shape != y.shape:
         raise ValueError("Samples must have matching shapes")
     return x, y
 
 
-def phase(x, y=None):
+def phase(x, y=None, *, dtype=np.float64):
     r"""Return the unwrapped phase of an oscillation in radians.
 
     With one signal, subtract the sample mean and form the analytic
@@ -48,6 +42,8 @@ def phase(x, y=None):
         near the ends of the recording may be distorted.
     y : array_like of shape (N,), optional
         Second coordinate sampled at the same times as x.
+    dtype : {numpy.float64, numpy.float32}, default=numpy.float64
+        Precision used for the input samples and computation.
 
     Returns
     -------
@@ -72,19 +68,23 @@ def phase(x, y=None):
     [0.0, 0.5, 1.0, 1.5]
     """
     if y is None:
-        x = _samples(x)
+        x = as_samples(x, dtype=dtype)
+    else:
+        x, y = _aligned(x, y, dtype=dtype)
+    if x.ndim != 1:
+        raise ValueError("Phase requires one-dimensional signals")
+
+    if y is None:
         if np.all(x == x[0]):
             raise ValueError("A constant signal has no oscillatory phase")
         analytic = hilbert(x - x.mean())
         x, y = analytic.real, analytic.imag
-    else:
-        x, y = _aligned(x, y)
     if np.any((x == 0) & (y == 0)):
         raise ValueError("Phase is undefined at zero amplitude")
-    return np.unwrap(np.arctan2(y, x))
+    return np.unwrap(np.arctan2(y, x)).astype(x.dtype, copy=False)
 
 
-def phase_locking_value(phi1, phi2):
+def phase_locking_value(phi1, phi2, *, dtype=np.float64):
     r"""Measure 1:1 phase locking over an aligned recording.
 
     .. math::
@@ -97,6 +97,8 @@ def phase_locking_value(phi1, phi2):
     phi1, phi2 : array_like of shape (N,)
         Real phases in radians sampled at the same times. Wrapped and
         unwrapped phases give the same PLV.
+    dtype : {numpy.float64, numpy.float32}, default=numpy.float64
+        Precision used for the input samples and computation.
 
     Returns
     -------
@@ -114,11 +116,13 @@ def phase_locking_value(phi1, phi2):
     >>> hd.phase_locking_value(phi, phi + np.pi)
     1.0
     """
-    a, b = _aligned(phi1, phi2)
+    a, b = _aligned(phi1, phi2, dtype=dtype)
+    if a.ndim != 1:
+        raise ValueError("Phase locking requires one-dimensional phases")
     return min(float(abs(np.mean(np.exp(1j * (a - b))))), 1.0)
 
 
-def synchronization_error(x, y):
+def synchronization_error(x, y, *, dtype=np.float64):
     r"""Measure the state difference at each sample.
 
     .. math::
@@ -131,6 +135,8 @@ def synchronization_error(x, y):
     x, y : array_like of shape (N, D) or (N,)
         Real trajectories of identical shape with matching sample times,
         coordinate order and units.
+    dtype : {numpy.float64, numpy.float32}, default=numpy.float64
+        Precision used for the input samples and computation.
 
     Returns
     -------
@@ -147,5 +153,5 @@ def synchronization_error(x, y):
     >>> hd.synchronization_error([[1, 0], [0, 1]], [[2, 0], [0, 2]]).tolist()
     [1.0, 1.0]
     """
-    a, b = _aligned(x, y, (1, 2))
+    a, b = _aligned(x, y, dtype=dtype)
     return np.abs(a - b) if a.ndim == 1 else np.linalg.norm(a - b, axis=1)
