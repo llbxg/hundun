@@ -10,13 +10,12 @@ from .synchronization import phase, phase_locking_value, synchronization_error
 from .exploration import (box_counts, count_pairs, embedding, knn, lagged_pair,
                           recurrence_matrix, scaling_fit)
 from . import lyapunov
-from .lyapunov import calc_lyapunov_dimension
 from .utils._draw import Drawing
 
 __version__ = "0.1.39"
 
 __all__ = ['__version__', 'embedding', 'knn', 'lagged_pair',
            'recurrence_matrix', 'count_pairs', 'box_counts', 'lyapunov',
-           'scaling_fit', 'calc_lyapunov_dimension',
+           'scaling_fit',
            'Drawing', 'CoupledSystem', 'DiffusiveCoupling', 'phase',
            'phase_locking_value', 'synchronization_error']

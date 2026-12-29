@@ -29,9 +29,22 @@ class Shear(Differential):
 
 
 class TestLyapunov(unittest.TestCase):
-    def test_explicit_methods_require_instances(self):
+    def test_public_api(self):
+        self.assertCountEqual(lyapunov.__all__, [
+            'LyapunovResult', 'qr', 'perturbation', 'maximum',
+            'scaled_epsilon', 'kaplan_yorke',
+        ])
+        retired = (
+            'calc_les', 'calc_les_difference', 'calc_les_differential',
+            'calc_les_differential_w_qr', 'calc_les_differential_w_orth',
+            'calc_max_le_differential', 'calc_lyapunov_dimension',
+        )
         for module in (hd, lyapunov):
-            self.assertFalse(hasattr(module, 'calc_les'))
+            for name in retired:
+                self.assertNotIn(name, module.__all__)
+                self.assertFalse(hasattr(module, name))
+
+    def test_explicit_methods_require_instances(self):
         for method in (lyapunov.qr, lyapunov.perturbation, lyapunov.maximum):
             with self.assertRaises(TypeError):
                 method(Lorenz, N=2)

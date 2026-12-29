@@ -17,6 +17,3 @@ def kaplan_yorke(exponents):
     if j == 0:
         return 0.0
     return float(j + totals[j - 1] / abs(rates[j]))
-
-
-calc_lyapunov_dimension = kaplan_yorke

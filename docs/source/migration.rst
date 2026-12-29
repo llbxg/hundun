@@ -139,8 +139,27 @@ before passing the rule to ``image`` or ``show``.
 Lyapunov estimates
 ------------------
 
-The automatic ``calc_les`` dispatcher was removed. For example, replace
-``calc_les(Logistic, N=500, u0=0.2, a=4)`` with
+Import ``lyapunov`` from ``hundun`` and pass a configured model instance.
+The following names have been removed.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Previous name
+     - Replacement
+   * - ``calc_les``, ``calc_les_differential``
+     - Choose ``lyapunov.qr`` with a Jacobian or ``lyapunov.perturbation``
+       for a trajectory-based estimate.
+   * - ``calc_les_difference``, ``calc_les_differential_w_qr``
+     - ``lyapunov.qr(model, N)``
+   * - ``calc_les_differential_w_orth``
+     - ``lyapunov.perturbation(model, N)``
+   * - ``calc_max_le_differential``
+     - ``lyapunov.maximum(model, N).exponents[0]`` for the scalar rate
+   * - ``calc_lyapunov_dimension``
+     - ``lyapunov.kaplan_yorke(spectrum)`` for a complete spectrum
+
+For example, replace ``calc_les(Logistic, N=500, u0=0.2, a=4)`` with
 
 >>> from hundun import lyapunov
 >>> from hundun.models.maps import Logistic
@@ -148,13 +167,18 @@ The automatic ``calc_les`` dispatcher was removed. For example, replace
 >>> result = lyapunov.qr(model, N=500)
 >>> history, spectrum = result.history, result.exponents
 
-Choose ``lyapunov.perturbation`` for full spectra without Jacobians or
-``lyapunov.maximum`` for one rate. Pass the step size to the ODE
-constructor. Use ``Model.on_attractor(...)`` for explicit transient removal.
-The new functions use exactly N updates and return the last cumulative
-estimate. To average the last 100 rows use ``result.history[-100:].mean(axis=0)``.
-Map evaluation times and ODE tangent integration have changed, so the
-numbers can differ. See :doc:`lyapunov` for details.
+Pass ``u0`` as ``u`` and set the ODE step size ``h`` on the model.
+Use ``Model.on_attractor(...)`` for explicit transient removal.
+Each estimator takes exactly ``N`` steps and returns the last cumulative
+estimate. For the former ``n_average`` option, average the desired rows
+with ``result.history[-n_average:].mean(axis=0)``.
+
+The maximum estimator now rescales every step. The old ``n_split`` option
+has no direct equivalent. Its history has shape ``(N, 1)`` and starts after
+the first step. The estimators no longer accept ``dynamic_para``,
+``dynamic_func`` or ``error_func``. Implement time dependence in the model
+equation and, for QR, its Jacobian. Map evaluation times and ODE tangent
+integration have changed, so results can differ. See :doc:`lyapunov`.
 
 .. _gp-migration:
 
