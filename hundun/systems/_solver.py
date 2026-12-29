@@ -13,10 +13,39 @@ def _prepare_stages(A):
 
 
 class Solver(object):
-    """Explicit Runge-Kutta solver.
+    r"""Explicit Runge-Kutta solver.
 
-    Define A, B and n_stages on the subclass. Read-only coefficient
-    matrices allow stage preparation at class definition time. Mutable
+    For :math:`\dot{\mathbf{u}} = f(t, \mathbf{u})`, one step of length
+    :math:`h` uses :math:`s` stages. Each stage evaluates a derivative
+    :math:`\mathbf{k}_i` using only the preceding stages.
+
+    .. math::
+
+        \mathbf{k}_i &= f\left(t_n + c_i h,\;
+            \mathbf{u}_n + h \sum_{j=1}^{i-1} a_{ij} \mathbf{k}_j\right),
+            \qquad i = 1, \ldots, s, \\
+        \mathbf{u}_{n+1} &= \mathbf{u}_n + h \sum_{i=1}^{s} b_i \mathbf{k}_i.
+
+    **Reading a Butcher tableau**
+
+    Each row above the horizontal line gives a stage. The left column
+    gives the time offset as a fraction of the step. The bottom row
+    gives the weights for the final update.
+
+    .. math::
+
+        \begin{array}{c|c}
+            \mathbf{c} & A \\ \hline
+                       & \mathbf{b}^{\mathsf T}
+        \end{array}
+        \qquad c_i = \sum_{j=1}^{i-1} a_{ij}.
+
+    The solver computes the offsets from the rows of ``A``. The array
+    ``B`` holds the weights :math:`b_i`.
+
+    Define ``A``, ``B``, ``order`` and ``n_stages`` on the subclass.
+    Read-only coefficient matrices allow stage preparation at class
+    definition time. Mutable
     tables are evaluated on each call so changes take effect immediately.
     Stage arrays use the input state precision. Integer inputs use float64.
 
@@ -104,7 +133,33 @@ class Solver(object):
 
 
 class RK4Classical(Solver):
-    """Classical fourth-order Runge-Kutta method."""
+    r"""Classical fourth-order Runge-Kutta method.
+
+    The two midpoint stages share a time but use different state
+    estimates. Each midpoint slope has twice the weight of either
+    endpoint slope.
+
+    .. math::
+
+        \mathbf{k}_1 &= f(t_n, \mathbf{u}_n), \\
+        \mathbf{k}_2 &= f(t_n + h/2, \mathbf{u}_n + h\mathbf{k}_1/2), \\
+        \mathbf{k}_3 &= f(t_n + h/2, \mathbf{u}_n + h\mathbf{k}_2/2), \\
+        \mathbf{k}_4 &= f(t_n + h, \mathbf{u}_n + h\mathbf{k}_3), \\
+        \mathbf{u}_{n+1} &= \mathbf{u}_n + \frac{h}{6}
+            (\mathbf{k}_1 + 2\mathbf{k}_2 + 2\mathbf{k}_3 + \mathbf{k}_4).
+
+    **Butcher tableau**
+
+    .. math::
+
+        \begin{array}{c|cccc}
+            0   & 0   & 0   & 0   & 0 \\
+            1/2 & 1/2 & 0   & 0   & 0 \\
+            1/2 & 0   & 1/2 & 0   & 0 \\
+            1   & 0   & 0   & 1   & 0 \\ \hline
+                & 1/6 & 1/3 & 1/3 & 1/6
+        \end{array}
+    """
 
     order = 4
     n_stages = 4
@@ -120,7 +175,27 @@ class RK4Classical(Solver):
 
 
 class RK2Midpoint(Solver):
-    """Second-order explicit midpoint method."""
+    r"""Second-order explicit midpoint method.
+
+    Use the initial slope to estimate the state halfway through the
+    step. The slope at this midpoint determines the full update.
+
+    .. math::
+
+        \mathbf{k}_1 &= f(t_n, \mathbf{u}_n), \\
+        \mathbf{k}_2 &= f(t_n + h/2, \mathbf{u}_n + h\mathbf{k}_1/2), \\
+        \mathbf{u}_{n+1} &= \mathbf{u}_n + h\mathbf{k}_2.
+
+    **Butcher tableau**
+
+    .. math::
+
+        \begin{array}{c|cc}
+            0 & 0 & 0 \\
+            1/2 & 1/2 & 0 \\ \hline
+                & 0 & 1
+        \end{array}
+    """
 
     order = 2
     n_stages = 2
