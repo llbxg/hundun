@@ -3,6 +3,13 @@
 import numpy as np
 
 
+def as_integer(value, name):
+    """Accept Python and NumPy integers without coercing floats or bools."""
+    if isinstance(value, bool) or not isinstance(value, (int, np.integer)):
+        raise TypeError(f"{name} must be an integer")
+    return int(value)
+
+
 def as_samples(x, *, dtype=np.float64):
     """Return finite real samples with the original vector or matrix shape.
 

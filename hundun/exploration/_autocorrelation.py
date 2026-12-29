@@ -3,10 +3,10 @@ from itertools import cycle as _cycle
 import matplotlib as _mpl
 import numpy as _np
 
-from ._embedding import _integer, _lagged_pair
+from ._embedding import _lagged_pair
 from ._utils import (bartlett as _bartlett,
                      get_minidx_below_seq as _get_minidx_below_seq)
-from .._validation import as_timeseries
+from .._validation import as_integer, as_timeseries
 from ..utils import Drawing as _Drawing
 
 
@@ -42,7 +42,7 @@ def acf(u_seq, tau, *, dtype=_np.float64):
     [1.0, 0.0, -1.5]
     """
     samples = as_timeseries(u_seq, dtype=dtype)
-    tau = _integer(tau, "tau")
+    tau = as_integer(tau, "tau")
     if not 1 <= tau <= len(samples):
         raise ValueError("tau must be between 1 and the sample count")
 

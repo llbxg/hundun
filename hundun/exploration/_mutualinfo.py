@@ -2,9 +2,9 @@
 
 import numpy as _np
 
-from ._embedding import _integer, _lagged_pair
+from ._embedding import _lagged_pair
 from ._utils import get_bottom as _get_bottom
-from .._validation import as_timeseries
+from .._validation import as_integer, as_timeseries
 from ..utils import Drawing as _Drawing
 
 
@@ -54,7 +54,7 @@ def mutual_info(u_seq, tau, *, dtype=_np.float64):
     [0.42, 0.0, 0.2516]
     """
     samples = as_timeseries(u_seq, dtype=dtype)
-    tau = _integer(tau, "tau")
+    tau = as_integer(tau, "tau")
     if not 1 <= tau < len(samples):
         raise ValueError("tau must satisfy 1 <= tau < sample count")
 

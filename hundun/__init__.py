@@ -7,13 +7,13 @@ utils
 from .systems import *  # noqa:
 from .synchronization import phase, phase_locking_value, synchronization_error
 from .exploration import *  # noqa:
-from .exploration import embedding, lagged_pair
+from .exploration import embedding, knn, lagged_pair
 from .lyapunov import calc_les, calc_lyapunov_dimension
 from .utils._draw import Drawing
 
 __version__ = "0.1.39"
 
-__all__ = ['__version__', 'embedding', 'lagged_pair', 'calc_les',
+__all__ = ['__version__', 'embedding', 'knn', 'lagged_pair', 'calc_les',
            'calc_lyapunov_dimension',
            'Drawing', 'CoupledSystem', 'DiffusiveCoupling', 'phase',
            'phase_locking_value', 'synchronization_error']

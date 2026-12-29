@@ -37,6 +37,35 @@ FNN and AFN construct dense pairwise distance matrices. Start with a short
 record and allow at least two vectors at the largest internal dimension
 (``D_max + 1`` for FNN and ``D_max + 2`` for AFN).
 
+Nearest neighbors and temporal exclusion
+----------------------------------------
+
+.. autofunction:: knn
+
+Use the row numbers of the reconstructed trajectory for both the query
+and the Theiler window. For example, a window of 10 excludes the query
+and up to ten rows on either side. At the endpoints more candidates
+remain available. Selecting a subset of queries does not renumber the
+time axis.
+
+.. code-block:: python
+
+   import numpy as np
+   import hundun as hd
+
+   x = np.sin(np.arange(250) * 0.1)
+   E = hd.embedding(x, T=4, D=3)
+   rows = np.array([0, 60, 120])
+   distances, indices = hd.knn(E, k=3, theiler=10, query_indices=rows)
+   assert distances.shape == indices.shape == (3, 3)
+   assert np.all(np.abs(indices - rows[:, None]) > 10)
+
+The search uses a SciPy k-d tree and processes queries in batches.
+It expands the search for rows with too few eligible neighbors or
+ties at the distance cutoff. Large exclusion windows and many identical
+points can require inspecting all candidates. The estimators below
+still use their original neighbor searches.
+
 Nearest-neighbor comparisons
 ----------------------------
 

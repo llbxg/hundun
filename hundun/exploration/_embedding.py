@@ -2,13 +2,7 @@
 
 import numpy as np
 
-from .._validation import as_samples, as_timeseries
-
-
-def _integer(value, name):
-    if isinstance(value, bool) or not isinstance(value, (int, np.integer)):
-        raise TypeError(f"{name} must be an integer")
-    return int(value)
+from .._validation import as_integer, as_samples, as_timeseries
 
 
 def lagged_pair(u_seq, lag, *, dtype=np.float64):
@@ -47,7 +41,7 @@ def lagged_pair(u_seq, lag, *, dtype=np.float64):
     [4.0, 8.0]
     """
     samples = as_samples(u_seq, dtype=dtype)
-    lag = _integer(lag, "lag")
+    lag = as_integer(lag, "lag")
     if not 0 <= lag < len(samples):
         raise ValueError("lag must satisfy 0 <= lag < number of samples")
     return _lagged_pair(samples, lag)
@@ -63,15 +57,15 @@ def _delay_vectors(samples, T, D, *, delays=None):
     if delays is None:
         if T is None or D is None:
             raise ValueError("Specify both T and D or supply delays")
-        step = _integer(T, "T")
-        dimension = _integer(D, "D")
+        step = as_integer(T, "T")
+        dimension = as_integer(D, "D")
         if step < 1 or dimension < 1:
             raise ValueError("T and D must be positive")
         offsets = range(0, step * dimension, step)
     else:
         if T is not None or D is not None:
             raise ValueError("Use delays without T or D")
-        offsets = tuple(_integer(d, "Delay") for d in delays)
+        offsets = tuple(as_integer(d, "Delay") for d in delays)
         if not offsets or offsets[0] < 0:
             raise ValueError("Expected at least one nonnegative delay")
         if any(b <= a for a, b in zip(offsets, offsets[1:])):
