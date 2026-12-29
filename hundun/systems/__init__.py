@@ -1,3 +1,4 @@
+from ._coupled import CoupledSystem, DiffusiveCoupling
 from ._differential import Differential
 from ._difference import Difference
 from ._solver import Solver, RK2Midpoint, RK4Classical
@@ -7,4 +8,4 @@ from ._tu import TimeState, TU
 
 __all__ = ['Differential', 'Difference', 'Synchronization', 'coupling_oneway',
            'DynamicalSystems', 'TimeState', 'TU', 'Solver',
-           'RK2Midpoint', 'RK4Classical']
+           'RK2Midpoint', 'RK4Classical', 'CoupledSystem', 'DiffusiveCoupling']

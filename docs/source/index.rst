@@ -29,6 +29,7 @@ See :class:`~hundun.equations.Lorenz` for the equations and
 
    systems
    equations
+   synchronization
    exploration
    lyapunov
    drawing
