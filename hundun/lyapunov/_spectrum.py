@@ -99,47 +99,80 @@ def qr(model, N):
     return _spectrum(model, N, np.eye(model.dim, dtype=model.dtype), step)
 
 
+def scaled_epsilon(t, u):
+    """Scale the central difference offset by the current state magnitude.
+
+    The time argument matches the callback signature. Only the state
+    and its floating-point precision determine this default offset.
+    """
+    scale = max(1.0, np.max(np.abs(u)))
+    return np.cbrt(np.finfo(u.dtype).eps) * scale
+
+
+def _offset(value, dtype):
+    scalar = np.asarray(value)
+    if scalar.ndim or scalar.dtype.kind not in "iuf":
+        raise TypeError("epsilon must provide a real scalar")
+    with np.errstate(over="ignore", under="ignore"):
+        offset = dtype.type(scalar)
+    if not np.isfinite(offset) or offset <= 0:
+        raise ValueError("epsilon must be finite and positive in model dtype")
+    return offset
+
+
 def _perturbed(model, N, epsilon, single, seed=None):
     model, N = _prepare(model, N)
     if epsilon is None:
-        epsilon = np.sqrt(np.finfo(model.dtype).eps)
-    if not np.isfinite(epsilon) or epsilon <= 0:
-        raise ValueError("epsilon must be finite and positive")
+        epsilon = scaled_epsilon
+    if not callable(epsilon):
+        epsilon = _offset(epsilon, model.dtype)
     if single:
         direction = np.random.default_rng(seed).normal(size=(model.dim, 1))
         basis = (direction / np.linalg.norm(direction)).astype(model.dtype)
     else:
         basis = np.eye(model.dim, dtype=model.dtype)
-    copies = [deepcopy(model) for _ in range(basis.shape[1])]
+    plus, minus = deepcopy(model), deepcopy(model)
 
     def step(basis):
         t, u = model.internal_state
-        model.solve(t, u, record_trajectory=False)
+        eps = epsilon
+        if callable(epsilon):
+            state = u.view()
+            state.flags.writeable = False
+            eps = _offset(epsilon(t, state), model.dtype)
+
         vectors = np.empty_like(basis)
-        for j, other in enumerate(copies):
-            other.t, other.u = t, u + epsilon * basis[:, j]
-            if np.array_equal(other.u, u):
+        for j, direction in enumerate(basis.T):
+            delta = eps * direction
+            plus.t, plus.u = t, u + delta
+            minus.t, minus.u = t, u - delta
+            if np.array_equal(plus.u, u) or np.array_equal(minus.u, u):
                 raise ValueError("epsilon is too small for this state")
-            other.solve(t, other.u, record_trajectory=False)
-            vectors[:, j] = (other.u - model.u) / epsilon
+            plus.solve(t, plus.u, record_trajectory=False)
+            minus.solve(t, minus.u, record_trajectory=False)
+            vectors[:, j] = (plus.u - minus.u) / (2 * eps)
+        model.solve(t, u, record_trajectory=False)
         return vectors
 
     return _spectrum(model, N, basis, step)
 
 
-def perturbation(model, N, *, epsilon=None):
-    """Estimate all rates from perturbed trajectories without a Jacobian.
+def perturbation(model, N, *, epsilon=scaled_epsilon):
+    """Estimate all rates by central differences without a Jacobian.
 
-    Reset orthogonal perturbations after each step. The absolute offset
-    epsilon defaults to the square root of machine epsilon for the state.
+    Pass a positive fixed offset or a function epsilon(t, u) returning one.
+    The function receives the model time and a read-only state vector
+    once per step, before advancing any direction. The default is
+    scaled_epsilon. Passing None also selects this default.
     """
     return _perturbed(model, N, epsilon, False)
 
 
-def maximum(model, N, *, epsilon=None, seed=None):
-    """Estimate the largest rate with one rescaled random perturbation.
+def maximum(model, N, *, epsilon=scaled_epsilon, seed=None):
+    """Estimate the largest rate along one randomly initialized direction.
 
     Set seed for reproducibility. The result has one history column.
-    The offset follows the same convention as perturbation.
+    Central differences use a fixed offset or epsilon(t, u) as in
+    perturbation.
     """
     return _perturbed(model, N, epsilon, True, seed)

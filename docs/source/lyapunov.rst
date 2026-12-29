@@ -98,7 +98,7 @@ Perturbed trajectories
 
    .. math::
 
-      v_j=\frac{\Phi_h(t,x+\varepsilon q_j)-\Phi_h(t,x)}{\varepsilon}.
+      v_j=\frac{\Phi_h(t,x+\varepsilon q_j)-\Phi_h(t,x-\varepsilon q_j)}{2\varepsilon}.
 
    Accumulate the diagonal log growth as above. Check sensitivity to
    the offset, especially with float32 or large state values. An offset
@@ -119,6 +119,69 @@ Perturbed trajectories
 
 These short runs illustrate the interface. Check convergence before
 interpreting the rates.
+
+Choosing a perturbation size
+----------------------------
+
+.. autofunction:: scaled_epsilon
+
+   .. math::
+
+      \varepsilon(t,u) =
+      \sqrt[3]{\epsilon_{\mathrm{mach}}}\max(1,\|u\|_\infty).
+
+Both methods evaluate the offset once at the start of each step and
+share it across directions. The callback receives the current model
+time, including any elapsed transient, and the unperturbed state.
+The result must be positive and finite at the model's precision.
+With :math:`D` directions each step advances the reference once and
+evaluates two perturbed states per direction. The model equations
+should depend only on the supplied time, state and fixed parameters.
+
+>>> import numpy as np
+>>> def my_epsilon(t, u):
+...     return 1e-6 * max(1.0, np.linalg.norm(u))
+>>> custom = lyapunov.perturbation(orbit, N=100, epsilon=my_epsilon)
+>>> fixed = lyapunov.maximum(orbit, N=100, epsilon=1e-6, seed=42)
+>>> custom.history.shape, fixed.history.shape
+((100, 3), (100, 1))
+
+Checking numerical accuracy
+---------------------------
+
+The standard Lorenz vector field has constant divergence
+:math:`-\sigma-1-\beta=-41/3`. The sum of the exact rates over any
+positive time interval equals this value. This gives a check on volume
+change even before the individual exponents converge.
+
+>>> import numpy as np
+>>> def volume_error(steps):
+...     model = Lorenz(u=[1, 1, 1], h=1 / steps)
+...     rates = lyapunov.qr(model, N=steps).exponents
+...     return abs(rates.sum() + 41 / 3)
+>>> [float(f"{volume_error(n):.2g}") for n in (50, 100, 200)]
+[0.0028, 0.00016, 1e-05]
+
+Each run covers one unit of model time. Halving the step reduces this
+error by roughly a factor of 16, consistent with fourth-order integration.
+
+For trajectory perturbations, a smaller time step can amplify roundoff
+when subtracting nearby states. Compare several absolute offsets at the
+same initial state and elapsed time. For example, measure the largest
+absolute difference across the three rates in single precision.
+
+>>> model = Lorenz(u=[1, 1, 1], h=0.01, dtype=np.float32)
+>>> reference = lyapunov.qr(model, N=100).exponents
+>>> offsets = [lyapunov.scaled_epsilon, 0.005, 0.05]
+>>> estimates = [lyapunov.perturbation(model, N=100, epsilon=e).exponents
+...              for e in offsets]
+>>> differences = np.max(np.abs(estimates - reference), axis=1)
+>>> differences.shape
+(3,)
+
+The first run uses the default offset. Repeat the comparison when
+changing the state scale, sampling interval or precision. A large offset
+can introduce nonlinear effects even if it reduces roundoff.
 
 Lyapunov dimension
 ------------------

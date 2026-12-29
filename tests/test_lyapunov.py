@@ -6,7 +6,7 @@ import hundun as hd
 from hundun import lyapunov
 from hundun.models.maps import Henon, Logistic
 from hundun.models.odes import Lorenz
-from hundun.systems import Differential
+from hundun.systems import Difference, Differential
 
 
 class Growth(Differential):
@@ -67,6 +67,33 @@ class TestLyapunov(unittest.TestCase):
         self.assertEqual(result.history.shape, (1, 1))
         self.assertEqual(lyapunov.qr(Logistic(u=0.5), 1).exponents[0], -np.inf)
 
+    def test_logistic_long_run_at_four(self):
+        result = lyapunov.qr(Logistic(a=4, u=0.2), N=5000)
+        self.assertAlmostEqual(result.exponents[0], np.log(2), delta=0.002)
+
+    def test_lorenz_volume_converges_at_rk4_order(self):
+        # Constant divergence makes the sum known even at finite time.
+        errors = []
+        for steps in (50, 100, 200):
+            model = Lorenz(u=[1, 1, 1], h=1 / steps)
+            result = lyapunov.qr(model, N=steps)
+            self.assertEqual(result.times[-1], 1)
+            errors.append(abs(result.exponents.sum() + 41 / 3))
+        self.assertLess(errors[-1], 2e-5)
+        for coarse, fine in zip(errors, errors[1:]):
+            self.assertTrue(12 * fine < coarse < 20 * fine)
+
+    def test_lorenz_perturbations_with_explicit_offset(self):
+        for dtype, offset, tolerance in ((np.float64, 1e-6, 1e-5),
+                                         (np.float32, 0.005, 0.05)):
+            with self.subTest(dtype=dtype):
+                model = Lorenz(u=[1, 1, 1], h=0.01, dtype=dtype)
+                reference = lyapunov.qr(model, N=100)
+                estimate = lyapunov.perturbation(model, N=100, epsilon=offset)
+                np.testing.assert_allclose(estimate.exponents,
+                                           reference.exponents,
+                                           rtol=0, atol=tolerance)
+
     def test_henon_volume(self):
         result = lyapunov.qr(Henon(u=[0, 0]), N=200)
         self.assertEqual(result.history.shape, (200, 2))
@@ -110,3 +137,73 @@ class TestLyapunov(unittest.TestCase):
                                  ([0.5, 0.1], 2), ([-1], 0), ([0, 0], 2),
                                  ([0.5, -0.5, -1], 2), ([1, -np.inf], 1)):
             self.assertEqual(lyapunov.kaplan_yorke(rates), dimension)
+
+
+class TestPerturbationOffset(unittest.TestCase):
+    def test_default_scale_and_precision(self):
+        for dtype in (np.float32, np.float64):
+            unit = np.cbrt(np.finfo(dtype).eps)
+            for values, scale in (([0.1, 0.2], 1), ([-4, 3], 4)):
+                u = np.array(values, dtype=dtype)
+                self.assertAlmostEqual(lyapunov.scaled_epsilon(7, u),
+                                       scale * unit)
+
+    def test_callback_sees_reference_before_each_step(self):
+        model = Lorenz(u=[1, 1, 1], t=3, h=0.005)
+        model.solve_n_times(2)
+        expected = Lorenz(t=model.t, u=model.u.copy(), h=model.h)
+        times, states = [], []
+        for _ in range(4):
+            times.append(expected.t)
+            states.append(expected.u.copy())
+            expected.solve(*expected.internal_state)
+
+        for method in (lyapunov.perturbation, lyapunov.maximum):
+            seen = []
+
+            def offset(t, u):
+                self.assertFalse(u.flags.writeable)
+                seen.append((t, u.copy()))
+                return 1e-5 * t
+
+            method(model, N=4, epsilon=offset)
+            self.assertEqual([t for t, u in seen], times)
+            np.testing.assert_array_equal([u for t, u in seen], states)
+
+    def test_central_difference_on_quadratic_map(self):
+        model = Logistic(u=0.2)
+        exact = lyapunov.qr(model, N=5)
+        for method in (lyapunov.perturbation, lyapunov.maximum):
+            for offset in (0.05, lambda t, u: 0.01 * (t + 1)):
+                result = method(model, N=5, epsilon=offset)
+                np.testing.assert_allclose(result.history, exact.history,
+                                           atol=1e-12, rtol=0)
+
+    def test_invalid_offsets(self):
+        model = Logistic(u=0.2, dtype=np.float32)
+        for method in (lyapunov.perturbation, lyapunov.maximum):
+            for value in (0, -1, np.nan, np.inf, 1e-50, 1e-10):
+                for offset in (value, lambda t, u: value):
+                    with self.assertRaises(ValueError):
+                        method(model, N=1, epsilon=offset)
+            for value in (True, 1j, '1', [1]):
+                with self.assertRaises(TypeError):
+                    method(model, N=1, epsilon=lambda t, u: value)
+            with self.assertRaises(ValueError):
+                method(model, N=3, epsilon=lambda t, u: 0.01 if t == 0 else 0)
+
+    def test_each_offset_controls_the_central_difference(self):
+        class Cubic(Difference):
+            def parameter(self):
+                self.dim = 1
+
+            def equation(self, t, u):
+                return u**3
+
+        # The reference stays at one, and the central slope is 3 + eps**2.
+        model = Cubic(u=1)
+        offsets = [0.1, 0.2, 0.3]
+        expected = np.cumsum(np.log(3 + np.square(offsets))) / np.arange(1, 4)
+        for method in (lyapunov.perturbation, lyapunov.maximum):
+            result = method(model, N=3, epsilon=lambda t, u: offsets[t])
+            np.testing.assert_allclose(result.history[:, 0], expected)
