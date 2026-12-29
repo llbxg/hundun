@@ -97,6 +97,7 @@ False nearest neighbors
 
 .. autofunction:: est_dimension_w_fnn
 
+   Unpack the result or read ``result.dimension`` and ``result.percentages``.
    Use Euclidean distances and the standard deviation :math:`\sigma_x`.
    A pair counts as false when **both** conditions hold:
 
@@ -128,7 +129,8 @@ Averaged false neighbors
    The added-coordinate average :math:`E^*(m)` uses all rows.
    An empty growth average or a zero denominator gives NaN.
 
-   Return ``([d1, d2], [E1, E2])``. Each dimension is the first index
+   Unpack the result as ``([d1, d2], [E1, E2])`` or read
+   ``result.dimensions`` and ``result.ratios``. Each dimension is the first index
    counted from one where the corresponding ratio exceeds ``threshold_E1``
    or ``threshold_E2``. Each curve has length ``D_max``.
    See `Cao's method <https://doi.org/10.1016/S0167-2789(97)00118-8>`_.
@@ -138,6 +140,7 @@ Wayland translation error
 
 .. autofunction:: est_dimension_w_wayland
 
+   Unpack the result or read ``result.dimension`` and ``result.scores``.
    For a delay vector :math:`X_i`, the displacement horizon is
    :math:`\tau` original samples. At dimension :math:`m`, the number
    of rows with a future observation is
@@ -177,19 +180,3 @@ Wayland translation error
 
 For a broader discussion, see
 `The analysis of observed chaotic data in physical systems <https://doi.org/10.1103/RevModPhys.65.1331>`_.
-
-Earlier interfaces
-------------------
-
-.. autofunction:: fnn
-
-   Warns and calls :func:`est_dimension_w_fnn` with plotting enabled.
-   Returns ``None``.
-
-.. autofunction:: afn
-
-   Warns and returns only the two curves from :func:`est_dimension_w_afn`.
-
-.. autofunction:: wayland
-
-   Uses ``T=1`` and forwards the requested sample count and Theiler window.

@@ -5,7 +5,7 @@ from unittest.mock import patch
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 
-from hundun.exploration import est_dimension_w_wayland, wayland
+from hundun.exploration import est_dimension_w_wayland
 
 
 def exhaustive_scores(x, rng, T, D_max, tau, K, Q, M, theiler):
@@ -73,9 +73,13 @@ class TestWayland(unittest.TestCase):
         self.assertEqual(dim, 1)
         assert_allclose(scores, [1 / 3])
 
-    def test_legacy_sample_count_and_precision(self):
-        scores = wayland(np.arange(10), M=3, D_max=2, tau=1, Q=1,
-                         K=2, theiler=1, dtype=np.float32)
+    def test_sample_count_and_precision(self):
+        result = est_dimension_w_wayland(
+            np.arange(10), T=1, M=3, D_max=2, tau=1, Q=1, K=2,
+            theiler=1, dtype=np.float32, plot=False)
+        dimension, scores = result
+        self.assertEqual(result.dimension, dimension)
+        self.assertIs(result.scores, scores)
         self.assertEqual(scores.dtype, np.float32)
         assert_array_equal(scores, [0, 0])
 

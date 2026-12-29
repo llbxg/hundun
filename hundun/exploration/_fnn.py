@@ -1,23 +1,17 @@
 # False Nearest Neighbors - Algorithm
 
-import warnings as _warnings
+from typing import NamedTuple, Optional
 
 import numpy as _np
 
 from ._neighbors import _neighbor_expansions
+from ._selection import _first_match
 from ..utils import Drawing as _Drawing
 
 
-def fnn(u_seq, threshold_R=10, threshold_A=2, T=50, D_max=10,
-        *, theiler=0, dtype=_np.float64):
-    """Legacy interface for false nearest neighbors."""
-    msg = 'It will not be available after version 0.2. ' \
-          'Use `est_dimension_w_fnn` instead.'
-    _warnings.warn(msg)
-
-    est_dimension_w_fnn(u_seq, T=T, D_max=D_max,
-                        threshold_R=threshold_R, threshold_A=threshold_A,
-                        theiler=theiler, dtype=dtype)
+class FNNResult(NamedTuple):
+    dimension: Optional[int]
+    percentages: _np.ndarray
 
 
 def est_dimension_w_fnn(u_seq, T, D_max=10,
@@ -36,8 +30,7 @@ def est_dimension_w_fnn(u_seq, T, D_max=10,
 
     percentages = _np.asarray(percentages)
     dranges = _np.arange(1, len(percentages) + 1)
-    matches = dranges[percentages < threshold_percent]
-    dimension = matches[0] if matches.size else None
+    dimension = _first_match(percentages < threshold_percent, offset=1)
 
     if plot:
         d = _Drawing()
@@ -55,5 +48,6 @@ def est_dimension_w_fnn(u_seq, T, D_max=10,
         if path_save_plot is not None:
             d.save(path_save_plot)
         d.show()
+        d.close()
 
-    return dimension, percentages
+    return FNNResult(dimension, percentages)

@@ -25,7 +25,6 @@ class TestExplorationInputs(unittest.TestCase):
             (ex.mutual_info, dict(tau=2)),
             (ex.est_lag_w_acf, dict(tau_max=2, plot=False)),
             (ex.est_lag_w_mi, dict(tau_max=2, plot=False)),
-            (ex.wayland, {}),
             (ex.est_dimension_w_wayland, dict(T=1, plot=False)),
             (ex.calc_dimension_capacity, dict(plot=False)),
             (ex.calc_dimension_information, dict(plot=False)),

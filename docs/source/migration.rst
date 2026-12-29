@@ -84,12 +84,18 @@ Updating older examples
        ``None`` for that dimension instead of raising ``IndexError``.
    * - Wayland scans
      - Only rows with future observations are eligible. Each local
-       error now includes the reference displacement. The legacy
-       ``wayland`` wrapper honors ``M``. Set the random seed again to
-       repeat a run with the new sampling range.
-   * - ``fnn``, ``afn`` and ``wayland``
-     - See :doc:`neighbors` for the explicit estimators and their
-       return values. The older wrappers have different return types.
+       error now includes the reference displacement. Set the random
+       seed again to repeat a run with the new sampling range.
+   * - Removed ``fnn``
+     - Use ``est_dimension_w_fnn(x, T=50)`` for the old default delay.
+       Read ``.dimension`` and ``.percentages`` from the result.
+   * - Removed ``afn``
+     - Use ``est_dimension_w_afn(x, T=1).ratios`` for the two curves.
+       The result also provides ``.dimensions``.
+   * - Removed ``wayland``
+     - Use ``est_dimension_w_wayland(x, T=1, plot=False).scores``.
+       Rename ``reshapemode`` to ``reshape``. All three estimators still
+       support tuple unpacking. See :doc:`neighbors`.
    * - Removed ``get_bottom`` and ``get_minidx_below_seq``
      - Use ``est_lag_w_mi`` or ``est_lag_w_acf`` for delays in samples.
        For arbitrary curves, use ``scipy.signal.argrelmin`` or

@@ -1,20 +1,17 @@
 # Averaged False Neighbors - Algorithm
 
-import warnings as _warnings
+from typing import List, NamedTuple, Optional
 
 import numpy as _np
 
 from ._neighbors import _neighbor_expansions
+from ._selection import _first_match
 from ..utils import Drawing as _Drawing
 
 
-def afn(u_seq, T=1, D_max=10, *, theiler=0, dtype=_np.float64):
-    """Legacy interface for averaged false neighbors."""
-    msg = 'It will not be available after version 0.2. ' \
-          'Use `est_dimension_w_afn` instead.'
-    _warnings.warn(msg)
-    return est_dimension_w_afn(u_seq, T=T, D_max=D_max,
-                               theiler=theiler, dtype=dtype)[1]
+class AFNResult(NamedTuple):
+    dimensions: List[Optional[int]]
+    ratios: List[_np.ndarray]
 
 
 def est_dimension_w_afn(u_seq, T, D_max=10,
@@ -40,8 +37,7 @@ def est_dimension_w_afn(u_seq, T, D_max=10,
     dranges = _np.arange(1, len(ratios) + 1)
     dimension_list = []
     for E, threshold in zip(E_list, [threshold_E1, threshold_E2]):
-        matches = dranges[E > threshold]
-        dimension_list.append(matches[0] if matches.size else None)
+        dimension_list.append(_first_match(E > threshold, offset=1))
 
     if plot:
         d = _Drawing()
@@ -64,5 +60,6 @@ def est_dimension_w_afn(u_seq, T, D_max=10,
         if path_save_plot is not None:
             d.save(path_save_plot)
         d.show()
+        d.close()
 
-    return dimension_list, E_list
+    return AFNResult(dimension_list, E_list)

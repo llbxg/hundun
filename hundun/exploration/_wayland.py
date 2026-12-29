@@ -1,6 +1,7 @@
 """Wayland translation error for scalar and multivariate time series."""
 
 from random import sample as _sample
+from typing import NamedTuple, Optional
 
 import numpy as _np
 
@@ -10,13 +11,9 @@ from .._validation import as_integer, as_samples, as_timeseries
 from ..utils import Drawing as _Drawing
 
 
-def wayland(u_seq, K=4, tau=5, Q=10, M=51, D_max=10, reshapemode=True,
-            *, theiler=0, dtype=_np.float64):
-    """Return only the translation error curve at unit embedding delay."""
-    _, scores = est_dimension_w_wayland(
-        u_seq, T=1, D_max=D_max, tau=tau, K=K, Q=Q, M=M,
-        reshape=reshapemode, plot=False, theiler=theiler, dtype=dtype)
-    return scores
+class WaylandResult(NamedTuple):
+    dimension: Optional[int]
+    scores: _np.ndarray
 
 
 def _translation_score(points, tau, k, trials, count, window):
@@ -136,12 +133,4 @@ def est_dimension_w_wayland(u_seq, T, D_max=10,
         d.show()
         d.close()
 
-    return dimension, scores
-
-
-if __name__ == '__main__':
-    from ..models.odes import Lorenz
-
-    u_seq = Lorenz.get_u_seq(5000)[::5, 0]
-
-    est_dimension_w_wayland(u_seq, T=1)
+    return WaylandResult(dimension, scores)
