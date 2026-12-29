@@ -19,10 +19,19 @@ class Solver(object):
     matrices allow stage preparation at class definition time. Mutable
     tables are evaluated on each call so changes take effect immediately.
     Stage arrays use the input state precision. Integer inputs use float64.
+
+    Attributes
+    ----------
+    order : int
+        Theoretical order of convergence, specified by the method.
+    n_stages : int
+        Number of right-hand side evaluations per step. This can differ
+        from the order of convergence.
     """
 
     A = NotImplemented
     B = NotImplemented
+    order = NotImplemented
     n_stages = NotImplemented
 
     _prepared_A = None
@@ -67,6 +76,10 @@ class Solver(object):
 
 
 class RK4(Solver):
+    """Classical fourth-order Runge-Kutta method."""
+
+    order = 4
+    n_stages = 4
     A = _np.array([
         [0, 0, 0, 0],
         [1/2, 0, 0, 0],
@@ -76,10 +89,13 @@ class RK4(Solver):
     A.setflags(write=False)
     B = _np.array([1/6, 2/6, 2/6, 1/6])
     B.setflags(write=False)
-    n_stages = 4
 
 
 class Runge2(Solver):
+    """Second-order explicit midpoint method."""
+
+    order = 2
+    n_stages = 2
     A = _np.array([
         [0, 0],
         [1/2, 0]
@@ -87,7 +103,6 @@ class Runge2(Solver):
     A.setflags(write=False)
     B = _np.array([0, 1])
     B.setflags(write=False)
-    n_stages = 2
 
 
 def rk_step(f, t, u, A, B, K, h, **params):

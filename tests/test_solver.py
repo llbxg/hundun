@@ -44,6 +44,7 @@ class TestRungeKuttaStages(unittest.TestCase):
         # u' = u + t, u(0) = 1 has solution 2 exp(t) - t - 1.
         for method, order in [(RK4, 4), (Runge2, 2)]:
             with self.subTest(method=method):
+                self.assertEqual(method.order, order)
                 errors = []
                 for n in (20, 40):
                     solver = method(lambda t, u: u + t, h=1 / n)
@@ -52,7 +53,7 @@ class TestRungeKuttaStages(unittest.TestCase):
                         u = solver(i / n, u)
                     errors.append(abs(u[0] - (2 * np.e - 2)))
                 self.assertAlmostEqual(np.log2(errors[0] / errors[1]),
-                                       order, delta=0.05)
+                                       method.order, delta=0.05)
 
     def test_custom_table_with_multiple_nonzero_coefficients(self):
         class Kutta3(Solver):
