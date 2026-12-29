@@ -8,7 +8,7 @@ from .systems import *  # noqa:
 from .systems import CoupledSystem, DiffusiveCoupling
 from .synchronization import phase, phase_locking_value, synchronization_error
 from .exploration import *  # noqa:
-from .exploration import (count_pairs, embedding, knn, lagged_pair,
+from .exploration import (box_counts, count_pairs, embedding, knn, lagged_pair,
                           recurrence_matrix)
 from .lyapunov import calc_les, calc_lyapunov_dimension
 from .utils._draw import Drawing
@@ -16,7 +16,7 @@ from .utils._draw import Drawing
 __version__ = "0.1.39"
 
 __all__ = ['__version__', 'embedding', 'knn', 'lagged_pair',
-           'recurrence_matrix', 'count_pairs', 'calc_les',
+           'recurrence_matrix', 'count_pairs', 'box_counts', 'calc_les',
            'calc_lyapunov_dimension',
            'Drawing', 'CoupledSystem', 'DiffusiveCoupling', 'phase',
            'phase_locking_value', 'synchronization_error']

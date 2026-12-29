@@ -4,7 +4,7 @@ import numpy as _np
 
 from .._validation import as_integer, as_timeseries
 from ..utils import Drawing as _Drawing
-from ._measures import box_counts, correlation_integrals
+from ._measures import _box_counts, correlation_integrals
 from ._scaling import scaling_fits
 
 
@@ -21,7 +21,7 @@ class _DimensionResult(_NamedTuple):
 
 
 def _box_measure(points, epsilon, q):
-    counts = box_counts(points, epsilon)
+    counts = _box_counts(points, epsilon)
     if q == 0:
         return _np.log(len(counts))
     probabilities = counts / len(points)

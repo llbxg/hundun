@@ -62,6 +62,20 @@ half-open intervals :math:`[a+k\epsilon,a+(k+1)\epsilon)` with minimum
 Only occupied boxes are stored. This replaces the separate handling
 of the third coordinate, which used the opposite boundary convention.
 
+.. autofunction:: box_counts
+
+   >>> import hundun as hd
+   >>> counts = hd.box_counts([2, 0, 0.25, 2, 2, 0.5], epsilon=0.5)
+   >>> counts.tolist()
+   [2, 1, 3]
+   >>> len(counts), int(counts.sum())
+   (3, 6)
+
+   The three occupied boxes start at 0, 0.5 and 2. Divide the counts
+   by their sum to obtain box probabilities. To match the default
+   dimension estimators, first divide all coordinates by the largest
+   coordinate range.
+
 Let :math:`n_i` count points in box :math:`i` of side :math:`\epsilon`,
 :math:`p_i=n_i/N` and :math:`B` count occupied boxes. Both box estimators
 select the window with the highest qualifying correlation. They return

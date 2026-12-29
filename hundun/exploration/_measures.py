@@ -6,9 +6,32 @@ from scipy.spatial.distance import cdist, pdist
 from .._validation import as_integer, as_timeseries
 
 
-def box_counts(points, epsilon):
-    """Count occupied half-open boxes relative to the coordinate minima."""
-    cells = np.floor((points - points.min(axis=0)) / epsilon)
+def box_counts(X, epsilon, *, dtype=np.float64):
+    """Count samples in each occupied box of side length ``epsilon``.
+
+    Pass a scalar series or one point per row. The grid starts at each
+    coordinate minimum and uses the original units without rescaling.
+    The width must be a finite positive scalar. Samples default to
+    float64. Pass ``dtype=np.float32`` for single-precision input.
+
+    Return a one-dimensional integer array in lexicographic order of
+    box coordinates. Empty boxes are omitted.
+    """
+    points = as_timeseries(X, dtype=dtype)
+    epsilon = np.asarray(epsilon)
+    if epsilon.ndim or epsilon.dtype.kind not in "iuf":
+        raise TypeError("epsilon must be a real scalar")
+    if not np.isfinite(epsilon) or epsilon <= 0:
+        raise ValueError("epsilon must be finite and positive")
+    return _box_counts(points, epsilon)
+
+
+def _box_counts(points, epsilon):
+    with np.errstate(over="raise", divide="raise", invalid="raise"):
+        try:
+            cells = np.floor((points - points.min(axis=0)) / epsilon)
+        except FloatingPointError as error:
+            raise ValueError("Box coordinates exceed numeric range") from error
     return np.unique(cells, axis=0, return_counts=True)[1]
 
 

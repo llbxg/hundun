@@ -4,7 +4,7 @@ from itertools import combinations
 import numpy as np
 
 from hundun import exploration as ex
-from hundun.exploration._measures import box_counts, correlation_integrals
+from hundun.exploration._measures import correlation_integrals
 from hundun.exploration._scaling import scaling_fits
 
 
@@ -13,7 +13,7 @@ class TestDimensions(unittest.TestCase):
         for axis in range(4):
             points = np.zeros((6, 4))
             points[:, axis] = [-1, -0.75, -0.5, 0, 0, 0]
-            counts = box_counts(points, 0.5)
+            counts = ex.box_counts(points, 0.5)
             np.testing.assert_array_equal(counts, [2, 1, 3])
 
     def test_box_ratios_with_one_full_window(self):
