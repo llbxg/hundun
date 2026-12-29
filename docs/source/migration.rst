@@ -1,0 +1,98 @@
+Installation and migration
+==========================
+
+Install from PyPI
+-----------------
+
+In an active virtual environment, install the
+`published package <https://pypi.org/project/hundun/>`_.
+
+.. code-block:: bash
+
+   pip install hundun
+
+Install from source
+-------------------
+
+From the repository root, activate a virtual environment and install
+the project in editable mode. For example, with a POSIX shell:
+
+.. code-block:: bash
+
+   python3 -m venv venv
+   . venv/bin/activate
+   python -m pip install -e .
+
+To build the reference locally, install the documentation dependencies
+with ``python -m pip install -e '.[docs]'``. See ``docs/README.md`` for
+build and test commands.
+
+.. py:data:: hundun.__version__
+   :type: str
+
+   Installed package version. When installing from source, also record
+   the Git commit to make numerical experiments reproducible.
+
+Updating older examples
+-----------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Earlier code
+     - Current API
+   * - ``hundun.equations``
+     - Use :mod:`hundun.models.maps` for Hénon and Logistic and
+       :mod:`hundun.models.odes` for Lorenz and Rössler. The old package
+       re-exports the classes. Direct imports from old model files
+       such as ``hundun.equations.lorenz`` must change.
+   * - ``TU``
+     - :class:`~hundun.systems.TimeState` retains ``t``, ``u`` and tuple
+       unpacking. ``TU`` remains an alias.
+   * - ``RK4`` and ``Runge2``
+     - Import :class:`~hundun.systems.RK4Classical` and
+       :class:`~hundun.systems.RK2Midpoint` from ``hundun.systems``.
+   * - ``solve(..., save=False)``
+     - Use ``record_trajectory=False`` to skip recording a step.
+   * - ``settle_on_attractor(..., notsave=True)``
+     - Use ``record_trajectory=False`` to discard the transient.
+       This also clears earlier recordings.
+   * - ``reset_u_seq()``
+     - :meth:`~hundun.systems.DynamicalSystems.clear_trajectory` clears
+       times and states while keeping the current point.
+   * - ``coupling_oneway``
+     - The signal interface still samples once per step. For simultaneous
+       stage updates see :doc:`synchronization`. Results can differ.
+   * - ``fnn``, ``afn`` and ``wayland``
+     - See :doc:`neighbors` for the explicit estimators and their
+       return values. The older wrappers have different return types.
+   * - ``calc_correlation_dimention_w_gp``
+     - :func:`~hundun.exploration.calc_dimension_correlation` returns a
+       scalar and uses different scaling and window selection.
+
+State and trajectory shapes
+----------------------------
+
+Choose ``dtype=np.float32`` or ``np.float64`` at model construction.
+Real states default to double precision. Continuous time retains
+double precision. Precision and step size can change a chaotic orbit
+substantially over a long run.
+
+.. code-block:: python
+
+   import numpy as np
+   from hundun.models.maps import Logistic
+
+   model = Logistic(u=0.2, dtype=np.float32)
+   model.solve_n_times(100, record_trajectory=False)
+   t, X = model.solve_n_times(50)
+   assert X.shape == (50, 1) and X.dtype == np.float32
+   signal = X[:, 0]
+   snapshot = model.u.copy()
+   model.clear_trajectory()
+
+A single model records ``(samples, components)``. A coupled model
+records ``(samples, oscillators, components)``. For both, each call
+returns all retained samples. Preserve a copy of the current state
+when you need a snapshot independent of later in-place edits.

@@ -66,7 +66,7 @@ class Rossler(_Differential):
     >>> states.shape
     (1000, 3)
 
-    Change the frequency parameter while using Hundun's defaults for
+    Change the frequency parameter while using hundun's defaults for
     a, b and c.
 
     >>> model = Rossler(u=[1, 0, 0], omega=1.015)

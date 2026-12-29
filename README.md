@@ -1,30 +1,64 @@
 # hundun
 
-hundun is a python library for the exploration of chaos.   
+hundun is a Python library for the exploration of chaos.
 
-See [hundun.wiki](https://github.com/llbxg/hundun/wiki) for details.
+Simulate discrete maps and continuous dynamical systems, analyze
+nonlinear time series, and study synchronization.
+
+## Installation
+
+Install hundun from [PyPI](https://pypi.org/project/hundun/).
+
+```sh
+pip install hundun
+```
+
+## Quick start
+
+Simulate the Lorenz system and reconstruct delay coordinates from its
+first component.
+
+```python
+from hundun.models.odes import Lorenz
+from hundun.exploration import embedding
+
+model = Lorenz(u=[1, 1, 1])
+model.solve_n_times(2000, record_trajectory=False)
+times, states = model.solve_n_times(3000)
+E = embedding(states[:, 0], T=12, D=3)
+assert E.shape == (2976, 3)
+```
+
+[Build the Sphinx documentation](docs/README.md) to explore the equations,
+numerical methods and worked examples. The [migration guide](docs/source/migration.rst)
+covers imports and trajectory handling in older examples.
 
 ## Gallery
 
-### [`Drawing.trajectory_3d`](https://github.com/llbxg/hundun/wiki/Drawing#trajectory_3d-)
-![image:trajectory_3d](https://raw.githubusercontent.com/wiki/llbxg/hundun/image/trajectory_3d.gif)
+See the [worked examples](docs/source/examples) for executable scripts.
+These figures show earlier runs. Numerical values depend on the starting
+state, solver and sampling interval.
 
+### [Lorenz trajectory](docs/source/drawing.rst)
 
-### [`est_lag_w_acf`](https://github.com/llbxg/hundun/wiki/Estimate-the-time-lag#est_lag_w_acf)
-![image:est_lag_w_acf](https://raw.githubusercontent.com/wiki/llbxg/hundun/image/est_lag_w_acf.png)
+![Animated Lorenz trajectory and coordinate projections](docs/source/gallery/trajectory_3d.gif)
 
+### [Autocorrelation](docs/source/exploration.rst)
 
-### [`calc_dimension_capacity`](https://github.com/llbxg/hundun/wiki/Calculate-the-generalized-dimension#calc_dimension_capacity)
-![image:calc_dimension_capacity](https://raw.githubusercontent.com/wiki/llbxg/hundun/image/dimension_capacity.png)
+![Estimated delays for the three components of a Lorenz trajectory](docs/source/gallery/est_lag_w_acf.png)
 
+### [Capacity dimension](docs/source/dimensions.rst)
 
-### [`show_recurrence_plot`](https://github.com/llbxg/hundun/wiki/Visualization#show_recurrence_plot)
-![image:show_recurrence_plot](https://raw.githubusercontent.com/wiki/llbxg/hundun/image/show_recurrence_plot2.png)
+![Box counts and local scaling estimates for a Hénon orbit](docs/source/gallery/dimension_capacity.png)
 
+### [Recurrence plot](docs/source/recurrence.rst)
 
-### [`calc_les`](https://github.com/llbxg/hundun/wiki/Lyapunov-exponents#calc_les)
-![image:calc_les](https://raw.githubusercontent.com/wiki/llbxg/hundun/image/calc_les-Henon.png)
+![Recurrence plot using a custom distance transformation](docs/source/gallery/show_recurrence_plot2.png)
 
+### [Lyapunov exponents](docs/source/lyapunov.rst)
 
-### [`calc_les`](https://github.com/llbxg/hundun/wiki/Lyapunov-exponents#calc_les)
-![image:calc_les](https://raw.githubusercontent.com/wiki/llbxg/hundun/image/calc_les-Lorenz.png)
+![Running estimates of the two Hénon exponents](docs/source/gallery/calc_les-Henon0.png)
+
+### [Lorenz with and without a Jacobian](docs/source/lyapunov.rst)
+
+![Comparison of QR and trajectory-based estimates](docs/source/gallery/calc_les-Lorenz.png)
