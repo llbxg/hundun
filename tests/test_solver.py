@@ -3,7 +3,8 @@ import unittest
 import numpy as np
 
 from hundun.equations import Lorenz
-from hundun.systems._solver import RK4Classical, RK2Midpoint, Solver, rk_step
+from hundun.systems import RK2Midpoint, RK4Classical, Solver
+from hundun.systems._solver import rk_step
 
 
 class TestSolverRepr(unittest.TestCase):

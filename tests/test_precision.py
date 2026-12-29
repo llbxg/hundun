@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from hundun.equations import Henon, Logistic, Lorenz
-from hundun.systems._solver import RK4Classical, RK2Midpoint
+from hundun.systems import RK2Midpoint, RK4Classical
 
 
 class TestPrecision(unittest.TestCase):

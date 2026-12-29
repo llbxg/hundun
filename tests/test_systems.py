@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from hundun.equations import Logistic, Lorenz
-from hundun.systems._solver import RK2Midpoint
+from hundun.systems import RK2Midpoint
 
 
 class TestHistory(unittest.TestCase):

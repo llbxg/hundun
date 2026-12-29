@@ -49,6 +49,20 @@ Dynamical Systems
    :members:
    :undoc-members:
 
+Numerical Integration
+---------------------
+
+Use :class:`RK4Classical` for the default four-stage step or pass
+:class:`RK2Midpoint` to :meth:`DynamicalSystems.solve` for a two-stage step.
+
+.. autoclass:: Solver
+
+.. autoclass:: RK2Midpoint
+   :show-inheritance:
+
+.. autoclass:: RK4Classical
+   :show-inheritance:
+
 State
 -----
 

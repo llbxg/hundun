@@ -20,6 +20,15 @@ class Solver(object):
     tables are evaluated on each call so changes take effect immediately.
     Stage arrays use the input state precision. Integer inputs use float64.
 
+    Parameters
+    ----------
+    f : callable
+        Function ``f(t, u)`` returning the derivative of the state vector.
+    h : float, default=0.01
+        Integration step size.
+    **params
+        Keyword arguments passed to the derivative function.
+
     Attributes
     ----------
     order : int
@@ -27,6 +36,25 @@ class Solver(object):
     n_stages : int
         Number of right-hand side evaluations per step. This can differ
         from the order of convergence.
+
+    Examples
+    --------
+    Take one step of exponential growth from a one-element state vector.
+
+    >>> import numpy as np
+    >>> from hundun.systems import RK2Midpoint
+    >>> step = RK2Midpoint(lambda t, u: u, h=0.1)
+    >>> step(0, np.array([1.]))
+    array([1.105])
+
+    To advance a model and record its state, pass the solver class to
+    the model's ``solve`` method.
+
+    >>> from hundun.equations import Lorenz
+    >>> model = Lorenz(u=[1, 2, 3])
+    >>> state = model.solve(*model.internal_state, solver=RK2Midpoint)
+    >>> state.t
+    0.01
     """
 
     A = NotImplemented
