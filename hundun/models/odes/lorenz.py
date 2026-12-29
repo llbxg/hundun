@@ -10,6 +10,16 @@ class Lorenz(_Differential):
         \dot{y} &= x (\rho - z) - y \\
         \dot{z} &= xy - \beta z
 
+    The Jacobian of the vector field with respect to :math:`(x,y,z)` is
+
+    .. math::
+
+        J(x,y,z) = \begin{pmatrix}
+            -\sigma & \sigma & 0 \\
+            \rho-z & -1 & -x \\
+            y & x & -\beta
+        \end{pmatrix}.
+
     Parameters
     ----------
     t : float, optional
@@ -26,6 +36,24 @@ class Lorenz(_Differential):
         Parameter :math:`\rho`. Defaults to 28.
     b : float, optional
         Parameter :math:`\beta`. Defaults to 8/3.
+
+    References
+    ----------
+    E. N. Lorenz (1963). Deterministic Nonperiodic Flow.
+    https://doi.org/10.1175/1520-0469%281963%29020%3C0130%3ADNF%3E2.0.CO%3B2
+
+    Examples
+    --------
+    Start away from the equilibrium at the origin. The first recorded
+    state follows one classical RK4 step of length 0.01.
+
+    >>> from hundun.models.odes import Lorenz
+    >>> model = Lorenz(u=[1, 1, 1])
+    >>> times, states = model.solve_n_times(1)
+    >>> times.tolist()
+    [0.01]
+    >>> states[0].round(6).tolist()
+    [1.012567, 1.259918, 0.984891]
     """
 
     def parameter(self, s=10, r=28, b=8/3):
