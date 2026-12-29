@@ -30,8 +30,7 @@ The three ``calc_dimension_*`` functions return a single float and
 share these options.
 
 * ``u_seq`` has one point per row. A scalar series may have shape ``(N,)``.
-  Capacity and information dimension raise ``ValueError`` above three
-  coordinates. Correlation dimension accepts more than three.
+  All three estimators accept any positive number of coordinates.
 * ``dtype`` sets the input precision. See :doc:`exploration` for the
   shared validation rules.
 * ``scale_down=True`` divides every coordinate by the largest coordinate
@@ -46,14 +45,22 @@ share these options.
      \epsilon_k=\exp(ks-b),\qquad k=L,L-1,\ldots,0.
 
 * ``batch_ave`` gives the number of consecutive scales per linear fit.
-  Use at least two and at most ``loop``. The last possible start is
-  omitted. ``min_correlation`` filters windows by Pearson correlation.
+  Use at least two and at most ``loop + 1``. Every complete window is
+  considered, including the one ending at the smallest scale.
+  Windows with constant or non-finite values have no defined correlation.
+  ``min_correlation`` filters the remaining windows by Pearson correlation.
 * ``plot=True`` displays the scan, local slopes and correlations.
   Set ``path_save_plot`` to save that figure. Inspect the range between
   coarse boxes and saturation at the sample count.
 
 Box measures
 ------------
+
+The grid starts at the minimum of each coordinate. Each axis uses
+half-open intervals :math:`[a+k\epsilon,a+(k+1)\epsilon)` with minimum
+:math:`a`. A point on a boundary belongs to the box starting there.
+Only occupied boxes are stored. This replaces the separate handling
+of the third coordinate, which used the opposite boundary convention.
 
 Let :math:`n_i` count points in box :math:`i` of side :math:`\epsilon`,
 :math:`p_i=n_i/N` and :math:`B` count occupied boxes. Both box estimators
@@ -94,9 +101,10 @@ Correlation integral
    The radius excludes exact boundary matches. Adjacent times are
    included. The maximum is :math:`(N-1)/N`. The estimate averages
    **all qualifying slopes** of :math:`-\ln C(r)` against
-   :math:`\ln(1/r)`. An empty selection yields NaN. Increase the smallest
-   radius if some counts are zero. Storing all pair distances requires
-   quadratic memory.
+   :math:`\ln(1/r)`. An empty selection yields NaN. Windows containing zero counts
+   are skipped. Pair distances are processed in blocks, so the scan
+   takes quadratic time in the number of samples but does not retain
+   the full distance matrix.
 
 .. autofunction:: calc_correlation_dimention_w_gp
 
@@ -105,7 +113,8 @@ Correlation integral
    function returns ``(slope, radii, integrals)`` and emits a warning.
    It scans ``loop`` radii with log spacing ``h_r`` and minimum radius
    :math:`e^{-\mathrm{base}}`. With ``normalize=True``, each coordinate
-   is independently scaled to the unit interval. Avoid constant columns.
+   is independently scaled to the unit interval. Constant columns
+   raise ``ValueError`` when normalization is enabled.
    The slope comes from the most correlated ``batch_ave`` window with
    correlation at least 0.999, or is ``None`` when no window qualifies.
 

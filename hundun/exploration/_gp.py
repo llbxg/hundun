@@ -1,27 +1,12 @@
 # Grassberger-Procaccia Algorithm (グラスバーガー - プロカッチャ アルゴリズム)
 
-from itertools import combinations as _combinations
 import warnings as _warnings
 
 import numpy as _np
 
-
-def _dist(a, b):
-    return _np.linalg.norm(a - b)
-
-
-def _correlation_integrals(r, distance, N):
-    return _np.sum(r > distance)/(N**2)
-
-
-def _calc_cr(e_seq, base_r, h_r, loop):
-    distance = _np.array(
-        [_dist(x_i, x_j) for x_i, x_j in _combinations(e_seq, 2)])
-
-    rs = _np.array([_np.e**(i*h_r-base_r) for i in range(loop)])[::-1]
-    crs = 2*_np.array(
-        [_correlation_integrals(r, distance, len(e_seq)) for r in rs])
-    return rs, crs
+from .._validation import as_timeseries
+from ._measures import correlation_integrals
+from ._scaling import scaling_fits
 
 
 def calc_correlation_dimention_w_gp(e_seq,
@@ -32,19 +17,19 @@ def calc_correlation_dimention_w_gp(e_seq,
           'Use `calc_dimension_correlation` instead.'
     _warnings.warn(msg)
 
+    e_seq = as_timeseries(e_seq)
     if normalize:
         v_max = e_seq.max(axis=0, keepdims=True)
         v_min = e_seq.min(axis=0, keepdims=True)
+        if _np.any(v_max == v_min):
+            raise ValueError("normalize requires nonconstant columns")
         e_seq = (e_seq-v_min)/(v_max-v_min)
 
-    rs, crs = _calc_cr(e_seq, base, h_r, loop)
-
-    correlation_max, slope = 0, None
-    for i in range(len(crs)-batch_ave):
-        log_cr, log_r = _np.log(crs[i:i+batch_ave]), _np.log(rs[i:i+batch_ave])
-        correlation = _np.corrcoef(log_cr, log_r)[0, 1]
-        if (correlation >= 0.999) and (correlation > correlation_max):
-            slope, _ = _np.polyfit(log_r, log_cr, 1)
-            correlation_max = correlation
-
+    rs = _np.exp(_np.arange(loop - 1, -1, -1) * h_r - base)
+    crs = correlation_integrals(e_seq, rs)
+    log_cr = _np.full_like(crs, _np.nan)
+    _np.log(crs, out=log_cr, where=crs > 0)
+    correlations, slopes = scaling_fits(_np.log(rs), log_cr, batch_ave)
+    valid = correlations >= 0.999
+    slope = slopes[_np.nanargmax(correlations)] if valid.any() else None
     return slope, rs, crs

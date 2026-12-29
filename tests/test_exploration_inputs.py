@@ -67,12 +67,12 @@ class TestExplorationInputs(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ex.est_dimension_w_wayland(invalid, reshape=False, **options)
 
-    def test_box_dimension_limit_does_not_apply_to_correlation(self):
+    def test_dimension_estimators_accept_four_coordinates(self):
         x = np.arange(100).reshape(25, 4)
         options = dict(base=2, loop=6, depsilon=0.2, batch_ave=3,
                        min_correlation=0.5, plot=False)
-        for func in (ex.calc_dimension_capacity, ex.calc_dimension_information):
-            with self.assertRaises(ValueError):
-                func(x, **options)
-        result = ex.calc_dimension_correlation(x.tolist(), **options)
-        self.assertTrue(np.isfinite(result))
+        for func in (ex.calc_dimension_capacity, ex.calc_dimension_information,
+                     ex.calc_dimension_correlation):
+            with self.subTest(func=func.__name__):
+                result = func(x.tolist(), **options)
+                self.assertTrue(np.isfinite(result))
