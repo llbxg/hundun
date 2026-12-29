@@ -2,13 +2,55 @@
 
 import numpy as np
 
-from .._validation import as_timeseries
+from .._validation import as_samples, as_timeseries
 
 
 def _integer(value, name):
     if isinstance(value, bool) or not isinstance(value, (int, np.integer)):
         raise TypeError(f"{name} must be an integer")
     return int(value)
+
+
+def lagged_pair(u_seq, lag, *, dtype=np.float64):
+    r"""Align a time series with its future values along the first axis.
+
+    For a lag :math:`k`, the two arrays contain all :math:`N-k` pairs
+
+    .. math::
+
+        (x_i, x_{i+k}), \qquad 0 \le i < N-k.
+
+    Parameters
+    ----------
+    u_seq : array_like of shape (N,) or (N, P)
+        Finite real samples in time order.
+    lag : int
+        Number of rows ahead, from zero through N - 1.
+        At zero lag both arrays contain every sample.
+    dtype : {numpy.float64, numpy.float32}, default=numpy.float64
+        Precision of both arrays.
+
+    Returns
+    -------
+    current, future : numpy.ndarray
+        Each array retains the input rank and has N - lag rows.
+        The slices can share memory with each other and the input.
+        Copy them before making independent edits.
+
+    Examples
+    --------
+    >>> import hundun as hd
+    >>> current, future = hd.lagged_pair([0, 1, 4, 9], lag=2)
+    >>> current.tolist(), future.tolist()
+    ([0.0, 1.0], [4.0, 9.0])
+    >>> (future - current).tolist()
+    [4.0, 8.0]
+    """
+    samples = as_samples(u_seq, dtype=dtype)
+    lag = _integer(lag, "lag")
+    if not 0 <= lag < len(samples):
+        raise ValueError("lag must satisfy 0 <= lag < number of samples")
+    return samples[:len(samples) - lag], samples[lag:]
 
 
 def _delay_vectors(samples, T, D, *, delays=None):

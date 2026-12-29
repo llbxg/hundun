@@ -41,8 +41,8 @@ The last 12 observations can only appear in the second column.
 Input precision and shape
 -------------------------
 
-Embedding, lag scans, embedding dimension estimators and the three
-``calc_dimension_*`` functions accept real arrays, lists and tuples.
+Embedding, lagged pairs, lag scans, embedding dimension estimators
+and the three ``calc_dimension_*`` functions accept real arrays, lists and tuples.
 They treat a vector as a single column. Scalars, empty inputs,
 non-finite values and arrays with more than two axes raise
 ``ValueError``. Boolean, complex, string and object arrays raise
@@ -57,6 +57,16 @@ Delay coordinates
 -----------------
 
 .. autofunction:: embedding
+
+Lagged pairs
+------------
+
+Use :func:`lagged_pair` to compute displacements or compare two aligned
+signals. For a scalar series and positive delay, the two outputs match
+the columns of ``embedding(x, T=lag, D=2)``. A single-column matrix
+keeps its column axis in both outputs.
+
+.. autofunction:: lagged_pair
 
 Choosing a lag
 --------------
