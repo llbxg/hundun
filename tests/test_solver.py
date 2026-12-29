@@ -6,6 +6,17 @@ from hundun.equations import Lorenz
 from hundun.systems._solver import RK4, Runge2, Solver, rk_step
 
 
+class TestSolverRepr(unittest.TestCase):
+    def test_callable_instance_uses_class_name(self):
+        self.assertEqual(repr(RK4(Lorenz())), "RK4(f=Lorenz, *, h=0.01)")
+
+    def test_function_keeps_its_name(self):
+        def rhs(t, u):
+            return u
+
+        self.assertEqual(repr(Runge2(rhs, h=0.1)), "Runge2(f=rhs, *, h=0.1)")
+
+
 class TestIntegerInitialState(unittest.TestCase):
     def test_fractional_stages_for_exponential_growth(self):
         # One step of u' = u from u = 1, using each method's polynomial.

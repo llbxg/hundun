@@ -62,9 +62,8 @@ class Solver(object):
         return _step(self.f, t, u, stages, weights, K, self.h, params)
 
     def __repr__(self):
-        v = vars(self)
-        f_name = v['f'].__name__
-        return f"{self.__class__.__name__}(f={f_name}, *, h={v['h']})"
+        f_name = getattr(self.f, "__name__", type(self.f).__name__)
+        return f"{type(self).__name__}(f={f_name}, *, h={self.h})"
 
 
 class RK4(Solver):
