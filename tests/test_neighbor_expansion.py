@@ -31,13 +31,21 @@ class TestNeighborExpansion(unittest.TestCase):
         self.assertEqual(dimension, 1)
         assert_array_equal(percentages, [0])
 
+    def test_fnn_requires_strict_amplitude_crossing(self):
+        # Two coincident points separate by 1, exactly twice the signal std.
+        x = [0, 0, 1, 1]
+        for threshold, expected in [(2.0, 0), (1.99, 200 / 3)]:
+            _, scores = est_dimension_w_fnn(
+                x, T=1, D_max=1, threshold_A=threshold, plot=False)
+            assert_allclose(scores, [expected])
+
     def test_fnn_against_exhaustive_search(self):
         x = np.random.default_rng(12).normal(size=36)
         for window in (0, 3):
             expected = []
             for m in range(1, 5):
                 r, extended, delta = exhaustive_pairs(x, 2, m, window, 2)
-                false = (delta / r > 1.5) & (extended / x.std() >= 1.2)
+                false = (delta / r > 1.5) & (extended / x.std() > 1.2)
                 expected.append(100 * false.mean())
             _, actual = est_dimension_w_fnn(
                 x, T=2, D_max=4, theiler=window, threshold_R=1.5,

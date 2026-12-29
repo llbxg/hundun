@@ -78,7 +78,8 @@ Updating older examples
        number of available pairs, so estimates may change.
    * - FNN and AFN scans
      - The distances now refer to the same extendable neighbor in both
-       dimensions. Results may change. A missing crossing returns
+       dimensions. FNN excludes equality at ``threshold_A``. A missing
+       crossing returns
        ``None`` for that dimension instead of raising ``IndexError``.
    * - Wayland scans
      - Only rows with future observations are eligible. Each local

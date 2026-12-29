@@ -31,7 +31,7 @@ def est_dimension_w_fnn(u_seq, T, D_max=10,
     for r, extended, delta, scale in expansions:
         # The added coordinate gives the numerator directly, even at r=0.
         false = ((delta > threshold_R * r) &
-                 (extended >= threshold_A * scale))
+                 (extended / scale > threshold_A))
         percentages.append(100 * false.mean())
 
     percentages = _np.asarray(percentages)

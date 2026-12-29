@@ -103,7 +103,7 @@ False nearest neighbors
    .. math::
 
       \Delta_i > R_{\rm tol} R_m,
-      \qquad R_{m+1}/\sigma_x\ge A_{\rm tol}.
+      \qquad R_{m+1}/\sigma_x > A_{\rm tol}.
 
    This form avoids division by zero for duplicate vectors.
    ``threshold_R`` and ``threshold_A`` set these limits. Return the first
