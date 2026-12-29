@@ -64,6 +64,10 @@ Updating older examples
    * - ``coupling_oneway``
      - The signal interface still samples once per step. For simultaneous
        stage updates see :doc:`synchronization`. Results can differ.
+   * - ``embedding(x, T, D)``
+     - The output defaults to float64. Use ``dtype=np.float32`` for
+       single precision. Use ``delays=[0, 1, 4]`` in place of ``T, D``
+       for unevenly spaced coordinates. See :doc:`exploration`.
    * - ``fnn``, ``afn`` and ``wayland``
      - See :doc:`neighbors` for the explicit estimators and their
        return values. The older wrappers have different return types.

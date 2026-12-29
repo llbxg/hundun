@@ -7,7 +7,7 @@ utils
 from .systems import *  # noqa:
 from .synchronization import phase, phase_locking_value, synchronization_error
 from .exploration import *  # noqa:
-from .exploration._utils import embedding
+from .exploration import embedding
 from .lyapunov import calc_les, calc_lyapunov_dimension
 from .utils._draw import Drawing
 

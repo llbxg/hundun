@@ -5,7 +5,7 @@ from statistics import median as _median
 
 import numpy as _np
 
-from ._utils import embedding_seq as _embedding_seq
+from ._embedding import _delay_vectors
 from .._validation import as_samples, as_timeseries
 from ..utils import Drawing as _Drawing
 
@@ -35,7 +35,7 @@ def est_dimension_w_wayland(u_seq, T, D_max=10,
 
     median_e_trans_ave = []
     for D in range(1, D_max+1):
-        e_seq = _embedding_seq(u_seq, T, D)
+        e_seq = _delay_vectors(u_seq, T, D)
         N = len(e_seq)
         median_e_trans = []
         for _ in range(Q):

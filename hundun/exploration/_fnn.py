@@ -5,7 +5,8 @@ import warnings as _warnings
 import numpy as _np
 from scipy.spatial.distance import cdist as _cdist
 
-from ._utils import embedding as _embedding
+from ._embedding import _delay_vectors
+from .._validation import as_timeseries
 from ..utils import Drawing as _Drawing
 
 
@@ -13,23 +14,29 @@ def _dist(seq):
     return _cdist(seq, seq, metric='euclidean')
 
 
-def fnn(u_seq, threshold_R=10, threshold_A=2, T=50, D_max=10):
+def fnn(u_seq, threshold_R=10, threshold_A=2, T=50, D_max=10,
+        *, dtype=_np.float64):
     """Legacy interface for false nearest neighbors."""
     msg = 'It will not be available after version 0.2. ' \
           'Use `est_dimension_w_fnn` instead.'
     _warnings.warn(msg)
 
     est_dimension_w_fnn(u_seq, T=T, D_max=D_max,
-                        threshold_R=threshold_R, threshold_A=threshold_A)
+                        threshold_R=threshold_R, threshold_A=threshold_A,
+                        dtype=dtype)
 
 
 def est_dimension_w_fnn(u_seq, T, D_max=10,
                         threshold_R=10, threshold_A=2, threshold_percent=1,
-                        plot=True, path_save_plot=None):
+                        plot=True, path_save_plot=None, *, dtype=_np.float64):
     """Estimate embedding dimension from false neighbor percentages."""
+    samples = as_timeseries(u_seq, dtype=dtype)
+    if samples.shape[1] != 1:
+        raise ValueError("Expected a single variable for FNN")
+    u_seq = samples[:, 0]
     R_A = _np.std(u_seq)
 
-    e_seq_list = [_embedding(u_seq, T, j) for j in range(1, D_max+2)]
+    e_seq_list = [_delay_vectors(u_seq, T, j) for j in range(1, D_max+2)]
 
     percentage_list = []
     for e_seq1, e_seq2 in zip(e_seq_list, e_seq_list[1:]):

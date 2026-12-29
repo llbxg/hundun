@@ -5,7 +5,8 @@ import warnings as _warnings
 import numpy as _np
 from scipy.spatial.distance import cdist as _cdist
 
-from ._utils import embedding as _embedding
+from ._embedding import _delay_vectors
+from .._validation import as_timeseries
 from ..utils import Drawing as _Drawing
 
 
@@ -13,21 +14,25 @@ def _dist(seq):
     return _cdist(seq, seq, metric='chebyshev')
 
 
-def afn(u_seq, T=1, D_max=10):
+def afn(u_seq, T=1, D_max=10, *, dtype=_np.float64):
     """Legacy interface for averaged false neighbors."""
     msg = 'It will not be available after version 0.2. ' \
           'Use `est_dimension_w_afn` instead.'
     _warnings.warn(msg)
-    return est_dimension_w_afn(u_seq, T=T, D_max=D_max)[1]
+    return est_dimension_w_afn(u_seq, T=T, D_max=D_max, dtype=dtype)[1]
 
 
 def est_dimension_w_afn(u_seq, T, D_max=10,
                         threshold_E1=0.9, threshold_E2=1,
-                        plot=True, path_save_plot=None):
+                        plot=True, path_save_plot=None, *, dtype=_np.float64):
     """Estimate embedding dimensions from two distance ratios."""
+    samples = as_timeseries(u_seq, dtype=dtype)
+    if samples.shape[1] != 1:
+        raise ValueError("Expected a single variable for AFN")
+    u_seq = samples[:, 0]
     R_A = _np.std(u_seq)
 
-    e_seq_list = [_embedding(u_seq, T, j) for j in range(1, D_max+3)]
+    e_seq_list = [_delay_vectors(u_seq, T, j) for j in range(1, D_max+3)]
 
     a_list, b_list = [], []
     for e_seq1, e_seq2 in zip(e_seq_list, e_seq_list[1:]):

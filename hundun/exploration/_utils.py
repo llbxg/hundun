@@ -6,31 +6,6 @@ from scipy import signal as _signal
 from scipy.stats import norm as _norm
 
 
-def embedding_seq(u_seq, T, D):
-    idx = _np.arange(0, D, 1)*T
-    return _np.array([u_seq[idx+i, :] for i in range(len(u_seq)-(D-1)*T)])
-
-
-def embedding_seq_1dim(u_seq, T, D):
-    idx = _np.arange(0, D, 1)*T
-    e_seq = _np.array([u_seq[idx+i, :] for i in range(len(u_seq)-(D-1)*T)])
-    return e_seq.reshape(len(e_seq), D)
-
-
-def embedding(u_seq, T, D):
-    """Build forward delay vectors from a NumPy time series."""
-    dim, length = u_seq.ndim, len(u_seq)
-    if len(u_seq.shape) == 1:
-        u_seq = u_seq.reshape(length, dim)
-
-    idx = _np.arange(0, D, 1)*T
-    e_seq = _np.array([u_seq[idx+i, :] for i in range(length-(D-1)*T)])
-
-    if u_seq.shape[1] == 1:
-        e_seq = e_seq.reshape(len(e_seq), D)
-    return e_seq
-
-
 def get_bottom(seq, threshold=float('inf')):
     """Find the first qualifying local minimum in each column."""
     _, dim = seq.shape

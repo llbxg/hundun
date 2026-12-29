@@ -41,7 +41,7 @@ The last 12 observations can only appear in the second column.
 Input precision and shape
 -------------------------
 
-The lag scans and estimators, Wayland methods and three
+Embedding, lag scans, embedding dimension estimators and the three
 ``calc_dimension_*`` functions accept real arrays, lists and tuples.
 They treat a vector as a single column. Scalars, empty inputs,
 non-finite values and arrays with more than two axes raise
@@ -51,30 +51,12 @@ non-finite values and arrays with more than two axes raise
 Input samples default to ``numpy.float64`` even for single-precision
 arrays. Pass ``dtype=np.float32`` explicitly to use single-precision
 samples. Aggregates and returned statistics can still use double
-precision. The embedding function below retains its own dtype rules.
+precision.
 
 Delay coordinates
 -----------------
 
 .. autofunction:: embedding
-
-   For delay ``T`` and embedding dimension ``D``, row :math:`i` contains
-
-   .. math::
-
-      E_i = (x_i,x_{i+T},\ldots,x_{i+(D-1)T}), \qquad
-      M=N-(D-1)T.
-
-   Use positive integer arguments and ensure :math:`M>0`. A NumPy array
-   of shape ``(N,)`` or ``(N, 1)`` gives ``(M, D)``. For ``P > 1`` variables
-   the output has shape ``(M, D, P)``. The input dtype is preserved.
-
-   >>> import numpy as np
-   >>> from hundun.exploration import embedding
-   >>> embedding(np.arange(6), T=2, D=3).tolist()
-   [[0, 2, 4], [1, 3, 5]]
-   >>> embedding(np.arange(12).reshape(6, 2), T=2, D=3).shape
-   (2, 3, 2)
 
 Choosing a lag
 --------------
