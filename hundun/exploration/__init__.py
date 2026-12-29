@@ -1,6 +1,6 @@
 """Time series reconstruction, delay selection and dimension estimates."""
 
-from . import delay, dimension, fractal
+from . import delay, dimension, fractal, recurrence
 from ._embedding import embedding, lagged_pair
 from ._neighbors import knn
 from ._measures import box_counts, count_pairs
@@ -13,11 +13,11 @@ from ._wayland import est_dimension_w_wayland
 from .fractal import (capacity as calc_dimension_capacity,
                       information as calc_dimension_information,
                       correlation as calc_dimension_correlation)
-from ._recurrenceplot import (calc_recurrence_plot, recurrence_matrix,
-                              show_recurrence_plot, simple_threshold)
+from .recurrence import (calc_recurrence_plot, recurrence_matrix,
+                         show_recurrence_plot, simple_threshold)
 
 __all__ = [
-    'delay', 'dimension', 'fractal',
+    'delay', 'dimension', 'fractal', 'recurrence',
     'embedding', 'lagged_pair', 'knn', 'box_counts', 'count_pairs',
     'scaling_fit', 'recurrence_matrix',
     'acf', 'bartlett', 'est_lag_w_acf', 'mutual_info', 'est_lag_w_mi',

@@ -3,7 +3,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from hundun.exploration import calc_recurrence_plot
+from hundun.exploration import recurrence
 from hundun.models.odes import Lorenz
 
 
@@ -33,8 +33,8 @@ axes[-1].set_xlabel("Time")
 
 fig, axes = plt.subplots(1, 2, constrained_layout=True)
 sample = states[::4]
-binary = calc_recurrence_plot(sample)
-graded = calc_recurrence_plot(sample, rule=log_distance)
+binary = recurrence.image(sample)
+graded = recurrence.image(sample, rule=log_distance)
 for ax, pixels, title in zip(axes, [binary, graded], ["Threshold", "Log distance"]):
     ax.imshow(pixels, origin="lower", cmap="gray")
     ax.set(title=title, xlabel="Sample", ylabel="Sample")

@@ -10,17 +10,20 @@ The image diagonal is always zero because each state coincides with itself.
 Boolean recurrence matrix
 -------------------------
 
-.. autofunction:: recurrence_matrix
+.. autofunction:: hundun.exploration.recurrence.matrix
 
-   Use an absolute radius in the same units as the observations.
+   Supply a scalar series or one point per row. Use ``radius`` in the units
+   of the observations or ``theta`` as a fraction of the maximum pair
+   distance. For a constant series every pair recurs, even at zero.
    The result has shape ``(N, N)`` and includes the boundary.
 
    .. math::
 
       R_{ij}(r) = \mathbf{1}_{\|\mathbf{x}_i-\mathbf{x}_j\|_2 \le r}.
 
-   >>> import hundun as hd
-   >>> hd.recurrence_matrix([0, 1, 3], radius=1).tolist()
+   >>> from hundun.exploration import recurrence
+   >>> X = [0, 1, 3]
+   >>> recurrence.matrix(X, radius=1).tolist()
    [[True, True, False], [True, True, False], [False, False, True]]
 
    The correlation integral in :doc:`dimensions` uses a strict inequality
@@ -30,13 +33,37 @@ Boolean recurrence matrix
 Recurrence images
 -----------------
 
+.. autofunction:: hundun.exploration.recurrence.image
+
+   >>> import numpy as np
+   >>> R = recurrence.matrix(X, theta=0.5)
+   >>> pixels = recurrence.image(X, theta=0.5)
+   >>> np.testing.assert_array_equal(pixels, (~R) * 255)
+
+   For a graded image, pass a function of the distances for pairs
+   with row indices i < j. Supply any extra arguments by keyword.
+   Omit both thresholds when using a custom rule.
+
+   >>> def graded(ds, factor):
+   ...     return ds * factor
+   >>> recurrence.image(X, rule=graded, factor=2).tolist()
+   [[0.0, 2.0, 6.0], [2.0, 0.0, 4.0], [6.0, 4.0, 0.0]]
+
+.. autofunction:: hundun.exploration.recurrence.show
+
+   .. code-block:: python
+
+      from hundun.exploration import recurrence
+
+      recurrence.show([0, 1, 3], radius=1, cmap="gray", colorbar=True)
+
 .. plot::
    :include-source:
    :alt: Recurring dark diagonal bands in a periodic signal compared with an irregular Hénon trajectory.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   from hundun.exploration import calc_recurrence_plot
+   from hundun.exploration import recurrence
    from hundun.models.maps import Henon
 
    angle = np.arange(160) * 2 * np.pi / 40
@@ -44,13 +71,21 @@ Recurrence images
    orbit = Henon.get_u_seq(160, u0=[0, 0], T_0=200)
    fig, axes = plt.subplots(1, 2, figsize=(7, 3.4), layout="constrained")
    for ax, X, title in zip(axes, [circle, orbit], ["Periodic orbit", "Hénon map"]):
-       pixels = calc_recurrence_plot(X, theta=0.1)
+       pixels = recurrence.image(X, theta=0.1)
        ax.imshow(pixels, origin="lower", cmap="gray", interpolation="nearest")
        ax.set(title=title, xlabel="Sample i", ylabel="Sample j")
 
 The periodic orbit repeats every 40 samples, so its dark bands occur
 at that spacing. For the Hénon orbit the returns are irregular. Each
 panel uses its own maximum distance.
+
+Existing interfaces
+-------------------
+
+.. autofunction:: recurrence_matrix
+
+   This function requires an absolute radius and is also available as
+   ``hundun.recurrence_matrix``.
 
 .. autofunction:: simple_threshold
 

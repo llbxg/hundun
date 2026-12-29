@@ -1,10 +1,15 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import hundun as hd
 from hundun import exploration as ex
+from hundun.exploration import recurrence
+from hundun.utils._draw import config_drawing
 
 
 class TestRecurrence(unittest.TestCase):
@@ -54,3 +59,73 @@ class TestRecurrence(unittest.TestCase):
                 ex.recurrence_matrix(samples, 1)
             with self.assertRaises(ValueError):
                 ex.calc_recurrence_plot(samples)
+
+
+class TestGroupedRecurrence(unittest.TestCase):
+    def test_same_boundaries_and_default_as_existing_image(self):
+        x = [0, 1, 2]
+        expected = hd.recurrence_matrix(x, radius=1)
+        for options in ({}, dict(radius=1), dict(theta=0.5)):
+            matrix = recurrence.matrix(x, **options)
+            pixels = recurrence.image(x, **options)
+            np.testing.assert_array_equal(matrix, expected)
+            np.testing.assert_array_equal(pixels, (~expected) * 255)
+            np.testing.assert_array_equal(pixels, ex.calc_recurrence_plot(x))
+
+    def test_relative_threshold_and_zero_distances(self):
+        for x in ([0], [1, 1, 1]):
+            self.assertTrue(recurrence.matrix(x, theta=0).all())
+            self.assertFalse(recurrence.image(x, theta=0).any())
+        x = [0, 0, 3]
+        self.assertTrue(recurrence.matrix(x, theta=1).all())
+        np.testing.assert_array_equal(recurrence.matrix(x, theta=0),
+                                      np.equal.outer(x, x))
+
+    def test_input_and_image_precision(self):
+        x = [1, 1 + 1e-9]
+        self.assertEqual(recurrence.image(x, 0)[0, 1], 255)
+        pixels = recurrence.image(x, 0, dtype=np.float32)
+        self.assertEqual(pixels.dtype, np.float32)
+        self.assertEqual(pixels[0, 1], 0)
+
+    def test_custom_rule(self):
+        def graded(ds, factor):
+            return ds * factor
+
+        x = [0, 1, 3]
+        pixels = recurrence.image(x, rule=graded, factor=2)
+        np.testing.assert_array_equal(pixels, ex.calc_recurrence_plot(
+            x, graded, factor=2))
+
+    @patch.dict(config_drawing, {"font.family": ["DejaVu Sans"]})
+    @plt.rc_context()
+    def test_plot_options_save_and_close(self):
+        before = plt.get_fignums()
+
+        def inspect_figure():
+            fig = plt.gcf()
+            self.assertEqual(len(fig.axes), 2)
+            self.assertEqual(fig.axes[0].images[0].get_cmap().name, 'magma')
+
+        with TemporaryDirectory() as folder, patch(
+                'hundun.utils.Drawing.show', side_effect=inspect_figure):
+            path = Path(folder) / 'recurrence.png'
+            pixels = recurrence.show([1, 2, 4], radius=1, cmap='magma',
+                                     colorbar=True, path_save_plot=path)
+            self.assertGreater(path.stat().st_size, 0)
+            np.testing.assert_array_equal(
+                pixels, recurrence.image([1, 2, 4], radius=1))
+        self.assertEqual(plt.get_fignums(), before)
+
+    def test_invalid_options(self):
+        for func in (recurrence.matrix, recurrence.image, recurrence.show):
+            for options in (dict(radius=0, theta=0), dict(theta=1.1),
+                            dict(theta=-1), dict(theta=np.nan)):
+                with self.assertRaises(ValueError):
+                    func([1], **options)
+            with self.assertRaises(TypeError):
+                func([1], theta=True)
+        with self.assertRaises(ValueError):
+            recurrence.image([1], rule=np.exp, radius=1)
+        with self.assertRaises(TypeError):
+            recurrence.image([1], unknown=3)
