@@ -68,6 +68,10 @@ Updating older examples
      - The output defaults to float64. Use ``dtype=np.float32`` for
        single precision. Use ``delays=[0, 1, 4]`` in place of ``T, D``
        for unevenly spaced coordinates. See :doc:`exploration`.
+   * - ``bartlett`` and ``est_lag_w_acf``
+     - Pass ``n_samples=len(x)`` to ``bartlett`` for a truncated ACF.
+       The estimator supplies it automatically. Each threshold uses
+       only earlier positive lags.
    * - ``est_lag_w_mi``
      - The estimator now returns lags in samples. Remove any extra
        ``+ 1`` adjustment. Each histogram in ``mutual_info`` uses the

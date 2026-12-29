@@ -95,23 +95,13 @@ Autocorrelation
 
 .. autofunction:: est_lag_w_acf
 
-   Return a list of the first indices where the signed autocorrelation
-   falls strictly below the Bartlett threshold. A result of zero also
-   occurs when there is no crossing. Use ``tau_max=N`` to include the
+   Return a list of the first positive lags where the signed
+   autocorrelation falls strictly below the Bartlett threshold. Zero
+   means there was no crossing. Use ``tau_max=N`` to include the
    final lag, which has only one pair. For an undefined constant column
    the estimator also returns zero.
 
 .. autofunction:: bartlett
-
-   For a two-dimensional correlation array ``seq`` with :math:`L` rows,
-   return an array of thresholds of the same shape. The implementation
-   uses the number of lags :math:`L` as the denominator. The parameter
-   ``alpha`` selects a standard normal quantile.
-
-   .. math::
-
-      B_k = \Phi^{-1}(\alpha)
-            \sqrt{\frac{1+2\sum_{j=1}^{k}\rho_j^2}{L}}.
 
 .. autofunction:: get_minidx_below_seq
 

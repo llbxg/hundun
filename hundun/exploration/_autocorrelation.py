@@ -4,8 +4,7 @@ import matplotlib as _mpl
 import numpy as _np
 
 from ._embedding import _lagged_pair
-from ._utils import (bartlett as _bartlett,
-                     get_minidx_below_seq as _get_minidx_below_seq)
+from ._utils import bartlett as _bartlett
 from .._validation import as_integer, as_timeseries
 from ..utils import Drawing as _Drawing
 
@@ -61,25 +60,30 @@ def est_lag_w_acf(u_seq, tau_max, alpha=0.95,
                   plot=True, path_save_plot=None, *, dtype=_np.float64):
     """Estimate delays using a Bartlett threshold."""
     rho_seq = acf(u_seq, tau_max, dtype=dtype)
-    var_seq = _bartlett(rho_seq, alpha)
-    idx_list = _get_minidx_below_seq(rho_seq, var_seq)
+    thresholds = _bartlett(rho_seq, alpha, n_samples=len(u_seq))
+    crossings = rho_seq < thresholds
+    crossings[0] = False
+    # argmax returns zero when no positive lag crosses the threshold.
+    idx_list = crossings.argmax(axis=0).tolist()
 
     if plot:
         color = _cycle(_mpl.rcParams['axes.prop_cycle'])
         d = _Drawing()
         for i, idx in enumerate(idx_list):
             c = next(color)['color']
-            d[0, 0].plot(var_seq[:, i],
-                         label=f'standard error - {i}', color=c,
+            d[0, 0].plot(thresholds[:, i],
+                         label=f'Bartlett threshold - {i}', color=c,
                          linestyle='dashed')
             d[0, 0].stem(rho_seq[:, i], label=f'acf - {i}',
                          markerfmt='.', linefmt=c)
-            d[0, 0].scatter(idx, rho_seq[idx, i],
-                            zorder=10, marker='o', color='red', s=20)
+            if idx:
+                d[0, 0].scatter(idx, rho_seq[idx, i],
+                                zorder=10, marker='o', color='red', s=20)
 
         d[0, 0].legend()
         d[0, 0].set_axis_label('Time~lag', 'Correlation~coefficient')
-        d[0, 0].set_xlim(0, tau_max-1)
+        if tau_max > 1:
+            d[0, 0].set_xlim(0, tau_max-1)
         if path_save_plot is not None:
             d.save(path_save_plot)
         d.show()
