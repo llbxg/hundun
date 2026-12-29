@@ -18,6 +18,8 @@ class Lorenz(_Differential):
         Initial state. The default is the origin, a stationary point.
     h : float, optional
         Integration step size. Defaults to 0.01.
+    dtype : {numpy.float64, numpy.float32}, default=numpy.float64
+        Precision of the state and trajectory.
     s : float, optional
         Parameter :math:`\sigma`. Defaults to 10.
     r : float, optional
@@ -27,7 +29,7 @@ class Lorenz(_Differential):
     """
 
     def parameter(self, s=10, r=28, b=8/3):
-        self.s, self.r, self.b = s, r, b
+        self.s, self.r, self.b = map(self.dtype.type, (s, r, b))
         self.dim = 3
 
     def equation(self, t, u):

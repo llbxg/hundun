@@ -20,6 +20,9 @@ class DynamicalSystems(_ABC):
         Defaults to the zero vector.
     h : float, optional
         Step size. Discrete maps require 1. Continuous systems default to 0.01.
+    dtype : {numpy.float64, numpy.float32}, default=numpy.float64
+        Precision of real states, recorded trajectories and Jacobians.
+        Continuous time uses double precision independently of the state.
     **params
         Model parameters passed to :meth:`parameter`.
 
@@ -57,7 +60,10 @@ class DynamicalSystems(_ABC):
     _default_h: _ClassVar[float]
     _fixed_step: _ClassVar[bool]
 
-    def __init__(self, t=None, u=None, *, h=None, **params):
+    def __init__(self, t=None, u=None, *, h=None, dtype=_np.float64, **params):
+        self._dtype = _np.dtype(dtype)
+        if self._dtype not in (_np.dtype("float32"), _np.dtype("float64")):
+            raise TypeError("dtype must be numpy.float32 or numpy.float64")
         self.h = self._default_h if h is None else h
         self.dim = 0
         self.parameter(**params)
@@ -68,23 +74,36 @@ class DynamicalSystems(_ABC):
                    f"({class_name}.dim=? in parameter())")
             raise NotImplementedError(msg)
 
-        self.t = t or 0
-        self.u = u if u is not None else _np.zeros(self.dim)
+        self.t = self._initial_time(t)
+        self.u = u if u is not None else _np.zeros(self.dim, dtype=self.dtype)
 
         self._t_seq, self._u_seq = [], []
 
+    @property
+    def dtype(self):
+        """Real precision selected at construction, shared across all steps."""
+        return self._dtype
+
+    def _numeric_array(self, value):
+        array = _np.asarray(value)
+        if array.dtype == self._dtype:
+            return array
+        if array.dtype.kind == "c":
+            # Preserve both components at the selected real precision.
+            dtype = _np.result_type(self._dtype, _np.complex64)
+            return array.astype(dtype, copy=False)
+        if array.dtype.kind not in "iuf":
+            raise TypeError("State must contain real or complex numbers")
+        return array.astype(self._dtype, copy=False)
+
     def _as_state(self, value):
-        state = _np.asarray(value)
+        state = self._numeric_array(value)
         if state.ndim == 0 and self.dim == 1:
             state = state.reshape(1)
         if state.shape != (self.dim,):
             raise ValueError(
                 f"Expected state shape ({self.dim},), got {state.shape}"
             )
-        if state.dtype.kind in "iu":
-            return state.astype(_np.float64)
-        if state.dtype.kind not in "fc":
-            raise TypeError("State must contain real or complex numbers")
         return state
 
     @property
@@ -92,14 +111,19 @@ class DynamicalSystems(_ABC):
         """numpy.ndarray: Current state vector of shape (D,).
 
         Assign a vector of length D or a scalar for a one-dimensional
-        system. Integer inputs become float64 before the first step.
-        Floating-point and complex inputs retain their dtype on assignment.
+        system. Real values are converted to the selected precision.
+        Complex values use complex64 or complex128 to match that precision.
         """
         return self._u
 
     @u.setter
     def u(self, value):
         self._u = self._as_state(value)
+
+    def _initial_time(self, t):
+        if t is None:
+            t = 0
+        return t if self._fixed_step else float(t)
 
     def _resolve_step(self, h):
         if h is None:
@@ -108,7 +132,7 @@ class DynamicalSystems(_ABC):
             if h != self._default_h:
                 raise ValueError(f"This system requires h={self._default_h}")
             return self._default_h
-        return h
+        return float(h)
 
     @property
     def h(self):
@@ -132,6 +156,8 @@ class DynamicalSystems(_ABC):
     @property
     def t_seq(self):
         """numpy.ndarray: Recorded times of shape (N,), aligned with u_seq."""
+        if not self._t_seq and self._fixed_step:
+            return _np.empty(0, dtype=int)
         return _np.array(self._t_seq)
 
     @property
@@ -147,7 +173,8 @@ class DynamicalSystems(_ABC):
         return _np.array(self._u_seq)
 
     @classmethod
-    def on_attractor(cls, t0=None, u0=None, h=None, *, T_0=5000, **params):
+    def on_attractor(cls, t0=None, u0=None, h=None, *, T_0=5000,
+                     dtype=_np.float64, **params):
         """Create a system and discard a fixed number of transient steps.
 
         Parameters
@@ -161,6 +188,8 @@ class DynamicalSystems(_ABC):
             Step size for the transient and subsequent steps.
         T_0 : int, default=5000
             Number of steps to discard. Convergence is not checked.
+        dtype : {numpy.float64, numpy.float32}, default=numpy.float64
+            State precision for both transient and recorded steps.
         **params
             Model parameters passed to the constructor.
 
@@ -169,7 +198,7 @@ class DynamicalSystems(_ABC):
         DynamicalSystems
             Instance of the calling class with an empty trajectory.
         """
-        c = cls(t0, u0, h=h, **params)
+        c = cls(t0, u0, h=h, dtype=dtype, **params)
         c.settle_on_attractor(t0, u0, T_0=T_0)
         return c
 
@@ -183,7 +212,7 @@ class DynamicalSystems(_ABC):
             Number of steps to record.
         *args, **kwargs
             Arguments to :meth:`on_attractor`, including the initial state,
-            step size, transient length and model parameters.
+            step size, transient length, dtype and model parameters.
 
         Returns
         -------
@@ -198,6 +227,8 @@ class DynamicalSystems(_ABC):
         >>> X = Lorenz.get_u_seq(100, u0=np.ones(3), T_0=200)
         >>> X.shape
         (100, 3)
+        >>> Lorenz.get_u_seq(5, u0=[1, 2, 3], T_0=0, dtype=np.float32).dtype
+        dtype('float32')
         """
         c = cls.on_attractor(*args, **kwargs)
         c.solve_n_times(n)
@@ -235,7 +266,10 @@ class DynamicalSystems(_ABC):
             Jacobian at the current state. If the model supplies no
             Jacobian, the result is a zero-dimensional array containing None.
         """
-        return _np.array(self.jacobian(**params))
+        result = self.jacobian(**params)
+        if result is None:
+            return _np.array(None)
+        return self._numeric_array(result)
 
     def jacobian(self):
         r"""Evaluate the Jacobian at the current state.
@@ -257,7 +291,7 @@ class DynamicalSystems(_ABC):
         numpy.ndarray of shape (D,)
             Independent uniform samples from the interval [0, 1).
         """
-        return _np.random.rand(self.dim)
+        return _np.random.rand(self.dim).astype(self.dtype, copy=False)
 
     def parameter(self):
         """Set the model parameters and state dimension.
@@ -309,7 +343,7 @@ class DynamicalSystems(_ABC):
 
         h = self._resolve_step(h)
         self.u = self.make_inital() if u0 is None else u0
-        self.t = t0 or 0
+        self.t = self._initial_time(t0)
 
         save = params.pop('save', True)
         params['record_trajectory'] = record_trajectory and save
@@ -320,7 +354,7 @@ class DynamicalSystems(_ABC):
         if not record_trajectory:
             self.clear_trajectory()
             if t0 is None:
-                self.t = 0
+                self.t = self._initial_time(None)
 
         return self.internal_state
 
@@ -356,6 +390,8 @@ class DynamicalSystems(_ABC):
         h = self._resolve_step(h)
         if u is not self.u:
             u = self._as_state(u)
+        if not self._fixed_step:
+            t = float(t)
         next_u = self._solve(t, u, h=h, **kwargs)
         self.u, self.t = next_u, t + h
         tu = self.internal_state
@@ -391,7 +427,7 @@ class DynamicalSystems(_ABC):
 
     def __call__(self, t, u):
         """Return :meth:`equation` evaluated at (t, u) as a NumPy array."""
-        return _np.array(self.equation(t, u))
+        return self._numeric_array(self.equation(t, u))
 
     def __repr__(self):
         v = vars(self)

@@ -17,6 +17,7 @@ Dynamical Systems
 
    .. rubric:: Current state
 
+   .. autoproperty:: dtype
    .. autoproperty:: u
    .. autoproperty:: h
    .. autoproperty:: internal_state

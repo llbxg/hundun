@@ -24,6 +24,8 @@ class Difference(_DynamicalSystems):
         Initial state. Defaults to the zero vector.
     h : int, optional
         Fixed at 1. Other values raise ValueError.
+    dtype : {numpy.float64, numpy.float32}, default=numpy.float64
+        Precision of the state and trajectory.
     **params
         Parameters of the map.
 

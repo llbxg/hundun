@@ -223,12 +223,13 @@ class TestStateVector(unittest.TestCase):
                 self.assertEqual(model.u.dtype, np.float64)
                 np.testing.assert_array_equal(model.u, [1., 2., 3.])
 
-    def test_assignment_preserves_floating_and_complex_dtypes(self):
+    def test_assignment_uses_default_double_precision(self):
         model = Lorenz()
         for dtype in (np.float32, np.float64, np.complex128):
             with self.subTest(dtype=dtype):
                 model.u = np.ones(3, dtype=dtype)
-                self.assertEqual(model.u.dtype, dtype)
+                expected = np.result_type(dtype, np.float64)
+                self.assertEqual(model.u.dtype, expected)
         model.u = [1, 2, 3]
         self.assertEqual(model.u.dtype, np.float64)
 
