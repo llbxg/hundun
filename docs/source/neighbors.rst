@@ -33,9 +33,10 @@ different criteria. A threshold crossing alone cannot establish a
 unique embedding dimension.
 
 Set ``plot=True`` to display each scan and ``path_save_plot`` to save it.
-FNN and AFN construct dense pairwise distance matrices. Start with a short
-record and allow at least two vectors at the largest internal dimension
-(``D_max + 1`` for FNN and ``D_max + 2`` for AFN).
+For FNN and AFN, set ``theiler=W`` to exclude neighbors up to W rows
+away. At least ``2*W + 2`` vectors must remain at the largest internal
+dimension (``D_max + 1`` for FNN and ``D_max + 2`` for AFN). The default
+window of zero excludes only the query itself.
 
 Nearest neighbors and temporal exclusion
 ----------------------------------------
@@ -63,14 +64,14 @@ time axis.
 The search uses a SciPy k-d tree and processes queries in batches.
 It expands the search for rows with too few eligible neighbors or
 ties at the distance cutoff. Large exclusion windows and many identical
-points can require inspecting all candidates. The estimators below
-still use their original neighbor searches.
+points can require inspecting all candidates. FNN and AFN use this
+search one dimension at a time. Wayland still uses its own search.
 
 Nearest-neighbor comparisons
 ----------------------------
 
-Let :math:`X_i^{(m)}` be row :math:`i` of the delay embedding. Ideally,
-the neighbor :math:`j(i)` selected in dimension :math:`m` is held fixed
+Let :math:`X_i^{(m)}` be row :math:`i` of the delay embedding. The
+neighbor :math:`j(i)` selected in dimension :math:`m` is held fixed
 when computing both distances:
 
 .. math::
@@ -78,14 +79,18 @@ when computing both distances:
    R_m(i) = \|X_i^{(m)}-X_{j(i)}^{(m)}\|,\qquad
    R_{m+1}(i) = \|X_i^{(m+1)}-X_{j(i)}^{(m+1)}\|.
 
-.. warning::
+For each :math:`m`, both methods first build the :math:`m+1` embedding.
+They search only its first :math:`m` coordinates. Every row therefore has
+an additional coordinate, including the neighbor. Let
 
-   Both routines select indices among rows available in dimension
-   :math:`m+1` but take the minimum distance in :math:`m` over all rows.
-   The distances can refer to different neighbors. They add 10000 to
-   self-distances and apply no temporal exclusion. Duplicate vectors
-   can give zero denominators. Both estimators can raise ``IndexError``
-   if a requested threshold is never crossed.
+.. math::
+
+   \Delta_i = |x_{i+mT} - x_{j(i)+mT}|.
+
+The Euclidean distance expands to :math:`\sqrt{R_m^2+\Delta_i^2}`
+and the Chebyshev distance to :math:`\max(R_m,\Delta_i)`. If a threshold
+is never crossed, the corresponding dimension is ``None`` and the curve
+is still returned. Constant input raises ``ValueError``.
 
 False nearest neighbors
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -97,9 +102,10 @@ False nearest neighbors
 
    .. math::
 
-      \frac{\sqrt{R_{m+1}^2-R_m^2}}{R_m}>R_{\rm tol},
+      \Delta_i > R_{\rm tol} R_m,
       \qquad R_{m+1}/\sigma_x\ge A_{\rm tol}.
 
+   This form avoids division by zero for duplicate vectors.
    ``threshold_R`` and ``threshold_A`` set these limits. Return the first
    dimension with a percentage strictly below ``threshold_percent``
    and a length-``D_max`` array on a 0 to 100 scale.
@@ -117,6 +123,10 @@ Averaged false neighbors
       E(m) &= \langle R_{m+1}/R_m\rangle,\qquad
       E^*(m) = \langle |x_{i+mT}-x_{j(i)+mT}|/\sigma_x\rangle,\\
       E_1(m) &= E(m+1)/E(m),\qquad E_2(m)=E^*(m+1)/E^*(m).
+
+   The growth average :math:`E(m)` excludes zero initial distances.
+   The added-coordinate average :math:`E^*(m)` uses all rows.
+   An empty growth average or a zero denominator gives NaN.
 
    Return ``([d1, d2], [E1, E2])``. Each dimension is the first index
    counted from one where the corresponding ratio exceeds ``threshold_E1``

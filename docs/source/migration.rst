@@ -72,6 +72,10 @@ Updating older examples
      - The estimator now returns lags in samples. Remove any extra
        ``+ 1`` adjustment. Each histogram in ``mutual_info`` uses the
        number of available pairs, so estimates may change.
+   * - FNN and AFN scans
+     - The distances now refer to the same extendable neighbor in both
+       dimensions. Results may change. A missing crossing returns
+       ``None`` for that dimension instead of raising ``IndexError``.
    * - ``fnn``, ``afn`` and ``wayland``
      - See :doc:`neighbors` for the explicit estimators and their
        return values. The older wrappers have different return types.

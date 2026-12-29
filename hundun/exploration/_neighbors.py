@@ -3,6 +3,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
+from ._embedding import _delay_vectors
 from .._validation import as_integer, as_timeseries
 
 
@@ -113,3 +114,38 @@ def knn(X, k=1, *, metric="euclidean", theiler=0, query_indices=None,
         pending = np.concatenate(retry)
         width = min(n, 2 * width)
     return distances, indices
+
+
+def _neighbor_expansions(u_seq, T, D_max, *, metric, theiler, dtype,
+                         extra=0):
+    """Yield paired distances, coordinate changes and signal scale."""
+    samples = as_timeseries(u_seq, dtype=dtype)
+    if samples.shape[1] != 1:
+        raise ValueError("Expected a single variable for neighbor expansion")
+    x = samples[:, 0]
+    step = as_integer(T, "T")
+    limit = as_integer(D_max, "D_max")
+    window = as_integer(theiler, "theiler")
+    if step < 1 or limit < 1 or window < 0:
+        raise ValueError("Require T > 0, D_max > 0 and theiler >= 0")
+
+    # AFN compares successive means, so it needs one extra expansion.
+    last = limit + extra
+    if len(x) - last * step < 2 * window + 2:
+        raise ValueError("Too few delay vectors outside the Theiler window")
+    if np.all(x == x[0]):
+        raise ValueError("Neighbor expansion requires a nonconstant signal")
+    scale = x.std(dtype=np.float64)
+
+    for m in range(1, last + 1):
+        full = _delay_vectors(x, step, m + 1)
+        distances, indices = knn(full[:, :-1], metric=metric, theiler=window,
+                                 dtype=x.dtype)
+        r = distances[:, 0]
+        added = full[:, -1]
+        delta = np.abs(added - added[indices[:, 0]])
+        if metric == "euclidean":
+            extended = np.hypot(r, delta)
+        else:
+            extended = np.maximum(r, delta)
+        yield r, extended, delta, scale

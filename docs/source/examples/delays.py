@@ -33,10 +33,6 @@ random.seed(42)
 for scan, delay in [(ex.est_dimension_w_fnn, 10),
                     (ex.est_dimension_w_afn, 1),
                     (ex.est_dimension_w_wayland, 1)]:
-    try:
-        dimension, curves = scan(x, T=delay, plot=False)
-    except IndexError:
-        print(scan.__name__, "no threshold crossing")
-    else:
-        print(scan.__name__, dimension)
+    dimension, curves = scan(x, T=delay, plot=False)
+    print(scan.__name__, dimension)
 plt.show()
