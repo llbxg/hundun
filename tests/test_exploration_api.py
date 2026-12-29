@@ -11,7 +11,7 @@ from hundun.exploration._selection import _first_match
 
 class TestExplorationAPI(unittest.TestCase):
     def test_retired_names_are_not_exported(self):
-        retired = ('fnn', 'afn', 'wayland',
+        retired = ('fnn', 'afn', 'wayland', 'calc_correlation_dimention_w_gp',
                    'get_bottom', 'get_minidx_below_seq')
         for module in (hd, ex):
             for name in retired:

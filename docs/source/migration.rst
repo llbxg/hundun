@@ -101,9 +101,40 @@ Updating older examples
        For arbitrary curves, use ``scipy.signal.argrelmin`` or
        ``np.flatnonzero(values < thresholds)`` on each column. Check for
        empty results before selecting the first index.
-   * - ``calc_correlation_dimention_w_gp``
+   * - Removed ``calc_correlation_dimention_w_gp``
      - :func:`~hundun.exploration.calc_dimension_correlation` returns a
-       scalar and uses different scaling and window selection.
+       scalar and uses different scaling and window selection. See
+       :ref:`gp-migration` for access to intermediate values.
+
+.. _gp-migration:
+
+Grassberger–Procaccia scans
+---------------------------
+
+To recover the earlier scan, use the same ``base``, ``h_r``, ``loop``
+and ``batch_ave`` as in your script. For the former ``normalize=True``,
+first scale each column independently with
+``X = (X - X.min(axis=0)) / np.ptp(X, axis=0)`` on nonconstant columns.
+This example uses unscaled observations.
+
+>>> import numpy as np
+>>> import hundun as hd
+>>> X = np.array([0., 0., 1.])
+>>> base, h_r, loop, batch_ave = -np.log(0.75), np.log(2), 3, 2
+>>> radii = np.exp(np.arange(loop - 1, -1, -1) * h_r - base)
+>>> integrals = 2 * hd.count_pairs(X, radii) / len(X)**2
+>>> np.testing.assert_allclose(integrals, np.array([6, 6, 2]) / 9)
+>>> positive = integrals > 0
+>>> slope = None
+>>> if positive.sum() >= batch_ave:
+...     fit = hd.scaling_fit(np.log(radii[positive]),
+...                          np.log(integrals[positive]), window=batch_ave)
+...     if np.any(fit.correlations >= 0.999):
+...         slope = fit.slopes[np.nanargmax(fit.correlations)]
+>>> np.testing.assert_allclose(slope, np.log2(3))
+
+All complete windows are considered, including the final one omitted
+by older releases. If no window qualifies, ``slope`` stays ``None``.
 
 Wayland prediction horizon
 --------------------------

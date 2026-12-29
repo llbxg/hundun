@@ -169,17 +169,8 @@ Correlation integral
    takes quadratic time in the number of samples but does not retain
    the full distance matrix.
 
-.. autofunction:: calc_correlation_dimention_w_gp
-
-   This legacy spelling is retained for existing scripts. Use
-   :func:`calc_dimension_correlation` for new analyses. The legacy
-   function returns ``(slope, radii, integrals)`` and emits a warning.
-   It scans ``loop`` radii with log spacing ``h_r`` and minimum radius
-   :math:`e^{-\mathrm{base}}`. With ``normalize=True``, each coordinate
-   is independently scaled to the unit interval. Constant columns
-   raise ``ValueError`` when normalization is enabled.
-   The slope comes from the most correlated ``batch_ave`` window with
-   correlation at least 0.999, or is ``None`` when no window qualifies.
+For the intermediate radii, correlation integrals and local fits used in
+earlier Grassberger–Procaccia scripts, see :ref:`gp-migration`.
 
 Further reading
 ---------------

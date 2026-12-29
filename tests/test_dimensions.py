@@ -48,12 +48,10 @@ class TestDimensions(unittest.TestCase):
         points = [0, 0, 1]
         result = ex.calc_dimension_correlation(points, **options)
         self.assertAlmostEqual(result, np.log2(3))
-        with self.assertWarns(UserWarning):
-            slope, radii, integrals = ex.calc_correlation_dimention_w_gp(
-                points, base=options['base'], h_r=np.log(2), loop=3,
-                batch_ave=2, normalize=False)
-        self.assertAlmostEqual(slope, result)
-        np.testing.assert_allclose(radii, [3, 1.5, 0.75])
+        radii = np.array([3, 1.5, 0.75])
+        integrals = 2 * ex.count_pairs(points, radii) / len(points)**2
+        fit = ex.scaling_fit(np.log(radii), np.log(integrals), window=2)
+        self.assertAlmostEqual(fit.slopes[-1], result)
         np.testing.assert_allclose(integrals, np.array([6, 6, 2]) / 9)
 
     def test_zero_counts_give_no_fit(self):
