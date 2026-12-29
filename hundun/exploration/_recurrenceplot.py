@@ -1,9 +1,26 @@
-from math import dist as _dist
-from itertools import combinations as _combinations
-
 import numpy as _np
+from scipy.spatial.distance import pdist, squareform
 
+from .._validation import as_timeseries
 from ..utils._draw import Drawing as _Drawing
+
+
+def recurrence_matrix(X, radius, *, dtype=_np.float64):
+    """Return a boolean matrix of pairs within an absolute Euclidean radius.
+
+    Accept a scalar series or one point per row. The diagonal is True.
+    At radius zero only identical states recur. The input precision
+    defaults to float64. SciPy computes distances in double precision.
+    """
+    points = as_timeseries(X, dtype=dtype)
+    radius = _np.asarray(radius)
+    if radius.ndim or radius.dtype.kind not in "iuf":
+        raise TypeError("radius must be a real scalar")
+    if not _np.isfinite(radius) or radius < 0:
+        raise ValueError("radius must be finite and nonnegative")
+    matrix = squareform(pdist(points) <= radius)
+    _np.fill_diagonal(matrix, True)
+    return matrix
 
 
 def simple_threshold(ds, theta=0.5):
@@ -16,16 +33,12 @@ def simple_threshold(ds, theta=0.5):
 
 def calc_recurrence_plot(u_seq, rule=simple_threshold, *params, **kargs):
     """Build a square recurrence image from a point sequence."""
-    size = len(u_seq)
-    rp = _np.zeros((size, size))
-
-    ds = _np.array([_dist(u1, u2) for u1, u2 in _combinations(u_seq, 2)])
-
-    pv = rule(ds, *params, **kargs)
-
-    rp[_np.triu(_np.ones((size, size), dtype=bool), k=1)] = pv
-
-    return rp+rp.T
+    points = as_timeseries(u_seq)
+    if len(points) == 1:
+        return _np.zeros((1, 1))
+    distances = pdist(points)
+    pixels = _np.asarray(rule(distances, *params, **kargs), dtype=float)
+    return squareform(_np.broadcast_to(pixels, distances.shape))
 
 
 def show_recurrence_plot(u_seq, rule=simple_threshold, cmap=False,

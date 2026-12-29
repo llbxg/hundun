@@ -5,7 +5,30 @@ Recurrence plots
 
 A recurrence plot compares every pair of observations. Both axes index
 time. With hundun's default rule, a zero pixel marks nearby states.
-The diagonal is always zero because each state coincides with itself.
+The image diagonal is always zero because each state coincides with itself.
+
+Boolean recurrence matrix
+-------------------------
+
+.. autofunction:: recurrence_matrix
+
+   Use an absolute radius in the same units as the observations.
+   The result has shape ``(N, N)`` and includes the boundary.
+
+   .. math::
+
+      R_{ij}(r) = \mathbf{1}_{\|\mathbf{x}_i-\mathbf{x}_j\|_2 \le r}.
+
+   >>> import hundun as hd
+   >>> hd.recurrence_matrix([0, 1, 3], radius=1).tolist()
+   [[True, True, False], [True, True, False], [False, False, True]]
+
+   The correlation integral in :doc:`dimensions` uses a strict inequality
+   and excludes self-pairs. Counting all true entries here would include
+   both boundary matches and self-pairs.
+
+Recurrence images
+-----------------
 
 .. plot::
    :include-source:
@@ -44,8 +67,9 @@ panel uses its own maximum distance.
 
 .. autofunction:: calc_recurrence_plot
 
-   Supply at least two rows of shape ``(N, D)``. Convert a scalar NumPy
-   series with ``x[:, None]``. A custom ``rule`` receives the vector of
+   Supply a scalar series ``(N,)`` or a point sequence ``(N, D)``.
+   A single sample produces a zero pixel without calling the rule.
+   A custom ``rule`` receives the vector of
    distances for pairs :math:`i<j` plus any extra arguments. Return one
    value per pair. The output is a symmetric floating-point array of
    shape ``(N, N)``. Memory use grows quadratically.
