@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from hundun.equations import Henon, Logistic, Lorenz
-from hundun.systems._solver import RK4, Runge2
+from hundun.systems._solver import RK4Classical, RK2Midpoint
 
 
 class TestPrecision(unittest.TestCase):
@@ -52,7 +52,7 @@ class TestPrecision(unittest.TestCase):
                 Lorenz(dtype=dtype)
 
     def test_runge_kutta_stage_inputs_and_output(self):
-        for method in (Runge2, RK4):
+        for method in (RK2Midpoint, RK4Classical):
             for dtype in (np.float32, np.float64):
                 with self.subTest(method=method, dtype=dtype):
                     stages = []
@@ -65,7 +65,7 @@ class TestPrecision(unittest.TestCase):
                     result = method(rhs, h=0.1)(0, u)
                     self.assertEqual(stages, [dtype] * method.n_stages)
                     self.assertEqual(result.dtype, dtype)
-                    expected = (1.105 if method is Runge2
+                    expected = (1.105 if method is RK2Midpoint
                                 else 1.1051708333333332)
                     np.testing.assert_allclose(result, [expected],
                                                rtol=2 * np.finfo(dtype).eps)

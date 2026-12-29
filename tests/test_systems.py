@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from hundun.equations import Logistic, Lorenz
-from hundun.systems._solver import Runge2
+from hundun.systems._solver import RK2Midpoint
 
 
 class TestHistory(unittest.TestCase):
@@ -75,14 +75,14 @@ class TestStepSize(unittest.TestCase):
 
     def test_custom_solver_and_rhs_use_the_same_step_as_the_clock(self):
         model = Lorenz(h=0.2)
-        state = model.solve(2, np.ones(3), h=0.5, solver=Runge2,
+        state = model.solve(2, np.ones(3), h=0.5, solver=RK2Midpoint,
                             f=lambda t, u: u)
         np.testing.assert_allclose(state.u, np.full(3, 1.625))
         self.assertEqual(state.t, 2.5)
         self.assertEqual(model.h, 0.2)
 
     def test_solver_step_mismatch_does_not_advance_system(self):
-        class HalfStep(Runge2):
+        class HalfStep(RK2Midpoint):
             def __call__(self, t, u):
                 self.h /= 2
                 return super().__call__(t, u)

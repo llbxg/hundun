@@ -3,18 +3,20 @@ import unittest
 import numpy as np
 
 from hundun.equations import Lorenz
-from hundun.systems._solver import RK4, Runge2, Solver, rk_step
+from hundun.systems._solver import RK4Classical, RK2Midpoint, Solver, rk_step
 
 
 class TestSolverRepr(unittest.TestCase):
     def test_callable_instance_uses_class_name(self):
-        self.assertEqual(repr(RK4(Lorenz())), "RK4(f=Lorenz, *, h=0.01)")
+        self.assertEqual(repr(RK4Classical(Lorenz())),
+                         "RK4Classical(f=Lorenz, *, h=0.01)")
 
     def test_function_keeps_its_name(self):
         def rhs(t, u):
             return u
 
-        self.assertEqual(repr(Runge2(rhs, h=0.1)), "Runge2(f=rhs, *, h=0.1)")
+        self.assertEqual(repr(RK2Midpoint(rhs, h=0.1)),
+                         "RK2Midpoint(f=rhs, *, h=0.1)")
 
 
 class TestIntegerInitialState(unittest.TestCase):
@@ -23,14 +25,14 @@ class TestIntegerInitialState(unittest.TestCase):
         h = 0.1
         midpoint = 1 + h + h**2 / 2
         rk4 = midpoint + h**3 / 6 + h**4 / 24
-        for method, expected in [(Runge2, midpoint), (RK4, rk4)]:
+        for method, expected in [(RK2Midpoint, midpoint), (RK4Classical, rk4)]:
             with self.subTest(method=method):
                 solver = method(lambda t, u: u, h=h)
                 result = solver(0, np.array([1]))
                 np.testing.assert_allclose(result, [expected], rtol=1e-14)
 
     def test_lorenz_matches_float_input_from_first_step(self):
-        for method in (RK4, Runge2):
+        for method in (RK4Classical, RK2Midpoint):
             with self.subTest(method=method):
                 model = Lorenz(u=np.array([1, 2, 3]))
                 reference = Lorenz(u=np.array([1., 2., 3.]))
@@ -42,7 +44,7 @@ class TestIntegerInitialState(unittest.TestCase):
 class TestRungeKuttaStages(unittest.TestCase):
     def test_convergence_for_time_dependent_equation(self):
         # u' = u + t, u(0) = 1 has solution 2 exp(t) - t - 1.
-        for method, order in [(RK4, 4), (Runge2, 2)]:
+        for method, order in [(RK4Classical, 4), (RK2Midpoint, 2)]:
             with self.subTest(method=method):
                 self.assertEqual(method.order, order)
                 errors = []
@@ -73,7 +75,7 @@ class TestRungeKuttaStages(unittest.TestCase):
         np.testing.assert_allclose(result, [1 + 0.5 + 0.5**2 / 2 + 0.5**3 / 6])
 
     def test_direct_step_matches_prepared_stages(self):
-        for method in (RK4, Runge2):
+        for method in (RK4Classical, RK2Midpoint):
             with self.subTest(method=method):
                 solver = method(Lorenz(), h=0.02)
                 u = np.array([1., 2., 3.])
@@ -83,8 +85,8 @@ class TestRungeKuttaStages(unittest.TestCase):
                 self.assertTrue(np.isfinite(K).all())
 
     def test_custom_mutable_table_uses_updated_time_offsets(self):
-        class CustomMethod(Runge2):
-            A = Runge2.A.copy()
+        class CustomMethod(RK2Midpoint):
+            A = RK2Midpoint.A.copy()
 
         solver = CustomMethod(lambda t, u: t, h=1)
         np.testing.assert_allclose(solver(0, np.zeros(1)), [0.5])

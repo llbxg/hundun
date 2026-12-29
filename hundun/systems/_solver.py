@@ -75,7 +75,7 @@ class Solver(object):
         return f"{type(self).__name__}(f={f_name}, *, h={self.h})"
 
 
-class RK4(Solver):
+class RK4Classical(Solver):
     """Classical fourth-order Runge-Kutta method."""
 
     order = 4
@@ -91,7 +91,7 @@ class RK4(Solver):
     B.setflags(write=False)
 
 
-class Runge2(Solver):
+class RK2Midpoint(Solver):
     """Second-order explicit midpoint method."""
 
     order = 2
@@ -123,7 +123,7 @@ def _step(f, t, u, stages, B, K, h, params):
     return u + dh * _np.dot(K.T, B)
 
 
-def solve_simple(f, t0, u0, n_loop, *, h=0.01, solver=RK4):
+def solve_simple(f, t0, u0, n_loop, *, h=0.01, solver=RK4Classical):
     sol = solver(f, h=h)
     u = _np.array(u0)
     t_seq = [t0 + i*h for i in range(n_loop)]
