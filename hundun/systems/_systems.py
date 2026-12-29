@@ -9,12 +9,30 @@ from ._tu import TimeState as _TimeState
 
 
 class DynamicalSystems(_ABC):
-    """Base class for discrete maps and continuous dynamical systems.
+    r"""Base class for discrete maps and continuous dynamical systems.
+
+    After :math:`n` steps, :attr:`internal_state` holds the time
+    :math:`t_n` and the state vector :math:`\mathbf{u}_n` of length
+    :math:`D`. Starting from :math:`(t_0, \mathbf{u}_0)` and recording
+    every step for :math:`N` steps gives
+
+    .. math::
+
+        \texttt{t\_seq} &= (t_1, \ldots, t_N), \\
+        \texttt{u\_seq} &= \begin{pmatrix}
+            \mathbf{u}_1^{\mathsf T} \\
+            \vdots \\
+            \mathbf{u}_N^{\mathsf T}
+        \end{pmatrix}.
+
+    The initial state is omitted. Row ``i`` of ``u_seq`` holds the state
+    at ``t_seq[i]``. For a constant step size :math:`h`, the sample times
+    satisfy :math:`t_n = t_0 + n h`.
 
     Parameters
     ----------
-    t : float, optional
-        Initial time. Defaults to zero.
+    t : int or float, optional
+        Initial iteration index or time. Defaults to zero.
     u : array_like, optional
         Initial state of shape (D,). A scalar is accepted when D is 1.
         Defaults to the zero vector.
@@ -30,8 +48,8 @@ class DynamicalSystems(_ABC):
     ----------
     dim : int
         Number of state variables D.
-    t : float
-        Current time.
+    t : int or float
+        Current iteration index or time.
 
     Notes
     -----

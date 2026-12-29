@@ -12,6 +12,10 @@ class Difference(_DynamicalSystems):
         \mathbf{u}_{n+1} = f(t_n, \mathbf{u}_n),
         \qquad t_{n+1} = t_n + 1.
 
+    For an autonomous map such as :class:`~hundun.models.maps.Henon`,
+    :math:`f` depends only on the state, so the update reduces to
+    :math:`\mathbf{u}_{n+1} = f(\mathbf{u}_n)`.
+
     Here ``t`` counts iterations. Each step advances the index
     by one, including steps in the transient. To express a sampling
     interval in physical units, scale the recorded indices separately.
