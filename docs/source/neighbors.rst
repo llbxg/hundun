@@ -28,7 +28,7 @@ by default and accept ``dtype=np.float32`` for single precision.
    d_wayland, errors = ex.est_dimension_w_wayland(x, Q=3, M=20, **options)
 
 In this example FNN selects 1, both AFN criteria select 2, and the
-Wayland scan selects 3 in the tested environment. The estimators use
+Wayland scan selects 4 in the tested environment. The estimators use
 different criteria. A threshold crossing alone cannot establish a
 unique embedding dimension.
 
@@ -64,8 +64,8 @@ time axis.
 The search uses a SciPy k-d tree and processes queries in batches.
 It expands the search for rows with too few eligible neighbors or
 ties at the distance cutoff. Large exclusion windows and many identical
-points can require inspecting all candidates. FNN and AFN use this
-search one dimension at a time. Wayland still uses its own search.
+points can require inspecting all candidates. FNN, AFN and Wayland
+use this search one dimension at a time.
 
 Nearest-neighbor comparisons
 ----------------------------
@@ -138,34 +138,40 @@ Wayland translation error
 
 .. autofunction:: est_dimension_w_wayland
 
-   For each dimension, draw ``M`` distinct reference rows in each of
-   ``Q`` trials using Python's ``random`` module. Set ``reshape=False``
-   only for two-dimensional input. Both modes validate finite, real
-   samples and use double precision unless ``dtype=np.float32`` is set.
-   The displacement horizon ``tau``
-   counts original rows independently of the embedding delay ``T``.
+   For a delay vector :math:`X_i`, the displacement horizon is
+   :math:`\tau` original samples. At dimension :math:`m`, the number
+   of rows with a future observation is
 
-   For the selected ``K`` neighbors, the current calculation is
+   .. math::
+
+      L = N - (m-1)T - \tau.
+
+   Both references and neighbors come from these first :math:`L` rows.
+   Require :math:`L \ge M` and :math:`L \ge K + 2W + 1` at the largest
+   dimension so every draw has enough neighbors outside window :math:`W`.
+   For multivariate input, concatenate all components at each delay
+   before measuring Euclidean distances.
+
+   Let :math:`S_i` contain the reference row :math:`i` and its :math:`K`
+   neighbors. Each of these :math:`K+1` rows contributes to both averages.
 
    .. math::
 
       v_j &= X_{j+\tau}-X_j,\qquad
-      \bar v = \frac{1}{K+1}\sum_{j=1}^{K} v_j,\\
-      e &= \frac{1}{K+1}\sum_{j=1}^{K}
-          \frac{\|v_j-\bar v\|}{\|\bar v\|}.
+      \bar v_i = \frac{1}{K+1}\sum_{j\in S_i} v_j,\\
+      e_i &= \frac{1}{K+1}\sum_{j\in S_i}
+          \frac{\|v_j-\bar v_i\|_2}{\|\bar v_i\|_2}.
 
-   Here the sum enumerates the selected displacements. The score is the
-   average of trial medians. Return the dimension minimizing it and
-   the length-``D_max`` score array. At every dimension allow at least
-   ``M`` rows and at least ``K + 1`` candidates with a future sample.
+   For a constant nonzero displacement all deviations vanish. For
+   example, advancing three samples in this series adds three to every
+   coordinate, even when the embedding delay is two.
 
-   .. warning::
-
-      The reference can come from the final ``tau`` rows. The first
-      sorted candidate is discarded even when it is a different point.
-      The divisor is ``K + 1`` although only ``K`` displacements enter.
-      Constant nonzero displacement can therefore give a positive score.
-      Zero mean displacement makes the ratio undefined.
+   >>> import numpy as np
+   >>> from hundun.exploration import est_dimension_w_wayland
+   >>> dim, scores = est_dimension_w_wayland(
+   ...     np.arange(15), T=2, D_max=3, tau=3, K=2, Q=1, M=8, plot=False)
+   >>> dim, scores.tolist()
+   (1, [0.0, 0.0, 0.0])
 
    See the `Wayland paper <https://doi.org/10.1103/PhysRevLett.70.580>`_.
 
@@ -186,5 +192,4 @@ Earlier interfaces
 
 .. autofunction:: wayland
 
-   Returns only the scores. This wrapper fixes ``T=1`` and ``M=51``
-   even if a different sample count is supplied.
+   Uses ``T=1`` and forwards the requested sample count and Theiler window.

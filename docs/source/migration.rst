@@ -76,6 +76,11 @@ Updating older examples
      - The distances now refer to the same extendable neighbor in both
        dimensions. Results may change. A missing crossing returns
        ``None`` for that dimension instead of raising ``IndexError``.
+   * - Wayland scans
+     - Only rows with future observations are eligible. Each local
+       error now includes the reference displacement. The legacy
+       ``wayland`` wrapper honors ``M``. Set the random seed again to
+       repeat a run with the new sampling range.
    * - ``fnn``, ``afn`` and ``wayland``
      - See :doc:`neighbors` for the explicit estimators and their
        return values. The older wrappers have different return types.
