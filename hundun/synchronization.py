@@ -21,12 +21,55 @@ def _aligned(x, y, ndim=(1,)):
 
 
 def phase(x, y=None):
-    """Return unwrapped phase in radians for a real 1D signal.
+    r"""Return the unwrapped phase of an oscillation in radians.
 
-    With x alone, use the analytic signal of the mean-centered series.
-    Use evenly spaced samples of a single oscillatory mode and allow for
-    edge effects. With x and y, measure the angle about the origin in
-    the (x, y) plane. Phase is unreliable near zero amplitude.
+    With one signal, subtract the sample mean and form the analytic
+    signal using the Hilbert transform :math:`\mathcal{H}`:
+
+    .. math::
+
+        \tilde{x}_n = x_n - \bar{x}, \qquad
+        z_n = \tilde{x}_n + \mathrm{i}\,\mathcal{H}[\tilde{x}]_n.
+
+    With two coordinates, use :math:`z_n=x_n+\mathrm{i}y_n` directly.
+    This gives the geometric angle about the origin without centering.
+    In either case, unwrap the sequence of angles along the time axis:
+
+    .. math::
+
+        \phi = \operatorname{unwrap}\left(
+            \operatorname{atan2}(\Im z, \Re z)\right).
+
+    Parameters
+    ----------
+    x : array_like of shape (N,)
+        Real signal or first coordinate. For the Hilbert method use
+        evenly spaced samples of a single oscillatory mode. Estimates
+        near the ends of the recording may be distorted.
+    y : array_like of shape (N,), optional
+        Second coordinate sampled at the same times as x.
+
+    Returns
+    -------
+    numpy.ndarray of shape (N,)
+        Phase in radians. Sample fast enough that the phase advances
+        by less than half a turn between successive samples.
+
+    Raises
+    ------
+    ValueError
+        If a single signal is constant or the amplitude is zero at
+        any sample. Phase estimates are unreliable near zero amplitude.
+
+    Examples
+    --------
+    Follow a unit circle across the angle discontinuity at π.
+
+    >>> import numpy as np
+    >>> import hundun as hd
+    >>> phi = hd.phase([1, 0, -1, 0], [0, 1, 0, -1])
+    >>> (phi / np.pi).tolist()
+    [0.0, 0.5, 1.0, 1.5]
     """
     if y is None:
         x = _samples(x)
@@ -42,20 +85,67 @@ def phase(x, y=None):
 
 
 def phase_locking_value(phi1, phi2):
-    """Return the 1:1 phase locking value for aligned 1D phases in radians.
+    r"""Measure 1:1 phase locking over an aligned recording.
 
-    The magnitude of the mean unit phasor of the phase difference ranges
-    from zero to one. A constant phase offset gives one.
+    .. math::
+
+        \mathrm{PLV} = \left|\frac{1}{N}\sum_{n=0}^{N-1}
+        \exp\left(\mathrm{i}(\phi_{1,n}-\phi_{2,n})\right)\right|.
+
+    Parameters
+    ----------
+    phi1, phi2 : array_like of shape (N,)
+        Real phases in radians sampled at the same times. Wrapped and
+        unwrapped phases give the same PLV.
+
+    Returns
+    -------
+    float
+        Magnitude of the mean unit phasor, between zero and one.
+        A constant phase offset gives one. Opposite offsets can cancel.
+
+    Examples
+    --------
+    A constant half-turn offset gives perfect phase locking.
+
+    >>> import numpy as np
+    >>> import hundun as hd
+    >>> phi = np.arange(4) * np.pi / 2
+    >>> hd.phase_locking_value(phi, phi + np.pi)
+    1.0
     """
     a, b = _aligned(phi1, phi2)
     return min(float(abs(np.mean(np.exp(1j * (a - b))))), 1.0)
 
 
 def synchronization_error(x, y):
-    """Return the Euclidean distance at each sample for complete synchrony.
+    r"""Measure the state difference at each sample.
 
-    Both trajectories must have shape (N, D) or both have shape (N,).
-    Scalar signals give the absolute difference at each sample.
+    .. math::
+
+        e_n = \|\mathbf{x}_n-\mathbf{y}_n\|_2
+            = \sqrt{\sum_{q=0}^{D-1}(x_{n,q}-y_{n,q})^2}.
+
+    Parameters
+    ----------
+    x, y : array_like of shape (N, D) or (N,)
+        Real trajectories of identical shape with matching sample times,
+        coordinate order and units.
+
+    Returns
+    -------
+    numpy.ndarray of shape (N,)
+        Euclidean distance at each time. For scalar signals this is
+        the absolute difference. Use all state components to assess
+        complete synchronization.
+
+    Examples
+    --------
+    Two oscillators can have equal phase and different amplitudes.
+
+    >>> import hundun as hd
+    >>> hd.synchronization_error([[1, 0], [0, 1]], [[2, 0], [0, 2]]).tolist()
+    [1.0, 1.0]
     """
     a, b = _aligned(x, y, (1, 2))
     return np.abs(a - b) if a.ndim == 1 else np.linalg.norm(a - b, axis=1)

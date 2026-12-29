@@ -6,10 +6,37 @@ from ._differential import Differential
 
 
 class DiffusiveCoupling:
-    r"""Add diffusive feedback to one state component (default 0).
+    r"""Add diffusive feedback to one state component.
 
-    For component values :math:`x_i` and strength :math:`K`, the
-    contribution to oscillator i is :math:`K \sum_j A_{ij}(x_j-x_i)`.
+    Let :math:`x_i` be component :math:`q` of oscillator :math:`i`.
+    The coupling adds the following term to its derivative:
+
+    .. math::
+
+        C_{i,q} = K \sum_{j=0}^{M-1} A_{ij}(x_j-x_i).
+
+    All other components receive zero feedback. The sum uses the
+    supplied weights directly, without dividing by the number of neighbors.
+
+    Parameters
+    ----------
+    strength : float
+        Finite coupling strength :math:`K` shared by all connections.
+    component : int, default=0
+        Zero-based component index :math:`q`.
+
+    Examples
+    --------
+    Oscillator 0 drives oscillator 1. Their first coordinates differ
+    by 3, so the receiver gets an extra derivative of 1.5.
+
+    >>> import numpy as np
+    >>> from hundun.systems import DiffusiveCoupling
+    >>> coupling = DiffusiveCoupling(strength=0.5)
+    >>> states = np.array([[4., 2.], [1., 7.]])
+    >>> A = np.array([[0, 0], [1, 0]])
+    >>> coupling(0, states, A).tolist()
+    [[0.0, 0.0], [1.5, 0.0]]
     """
 
     def __init__(self, strength, component=0):
@@ -49,7 +76,19 @@ class _CoupledFlow(Differential):
 
 
 class CoupledSystem:
-    """Integrate M continuous oscillators together at each RK4 stage.
+    r"""Integrate M continuous oscillators together at each RK4 stage.
+
+    Let :math:`U` contain one state vector :math:`\mathbf{u}_i` per row.
+    The local vector field :math:`f_i` and the coupling :math:`C` give
+
+    .. math::
+
+        \dot{\mathbf{u}}_i = f_i(t,\mathbf{u}_i) + C_i(t,U,A),
+        \qquad i=0,\ldots,M-1.
+
+    Row :math:`i` of the coupling result supplies :math:`C_i`. All
+    oscillators use the same intermediate time and state array at each
+    stage of :class:`~hundun.systems.RK4Classical`.
 
     Parameters
     ----------
@@ -112,6 +151,18 @@ class CoupledSystem:
         self._flow.clear_trajectory()
 
     def solve_n_times(self, n, *, record_trajectory=True):
-        """Advance n steps and return all recorded times and states (N, M, D)."""
+        """Advance n steps and return the entire recorded trajectory.
+
+        Set ``record_trajectory=False`` to advance without appending
+        samples, for example to discard an initial transient.
+
+        Returns
+        -------
+        times : numpy.ndarray of shape (N,)
+            All recorded times, including those from previous calls.
+        states : numpy.ndarray of shape (N, M, D)
+            Entry ``states[n, i, q]`` is component q of oscillator i
+            at ``times[n]``.
+        """
         times, states = self._flow.solve_n_times(n, record_trajectory=record_trajectory)
         return times, states.reshape(-1, *self._shape)
