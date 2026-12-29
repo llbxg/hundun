@@ -2,7 +2,8 @@ import unittest
 
 import numpy as np
 
-from hundun.equations import Logistic, Lorenz
+from hundun.models.maps import Logistic
+from hundun.models.odes import Lorenz
 from hundun.systems import TimeState
 
 

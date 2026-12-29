@@ -17,7 +17,7 @@ class TimeState(_NamedTuple):
 
     Examples
     --------
-    >>> from hundun.equations import Logistic
+    >>> from hundun.models.maps import Logistic
     >>> from hundun.systems import TimeState
     >>> model = Logistic(u=0.25)
     >>> state = model.solve(*model.internal_state)

@@ -50,7 +50,7 @@ class Solver(object):
     To advance a model and record its state, pass the solver class to
     the model's ``solve`` method.
 
-    >>> from hundun.equations import Lorenz
+    >>> from hundun.models.odes import Lorenz
     >>> model = Lorenz(u=[1, 2, 3])
     >>> state = model.solve(*model.internal_state, solver=RK2Midpoint)
     >>> state.t

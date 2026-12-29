@@ -69,7 +69,7 @@ def est_dimension_w_wayland(u_seq, T, D_max=10,
 
 
 if __name__ == '__main__':
-    from ..equations import Lorenz
+    from ..models.odes import Lorenz
 
     u_seq = Lorenz.get_u_seq(5000)[::5, 0]
 

@@ -14,13 +14,13 @@ Each row of ``u_seq`` contains the state at the corresponding time in
 .. code-block:: python
 
    import numpy as np
-   from hundun.equations import Lorenz
+   from hundun.models.odes import Lorenz
 
    model = Lorenz(u=np.array([1., 2., 3.]))
    t_seq, u_seq = model.solve_n_times(1000)
    x = u_seq[:, 0]
 
-See :class:`~hundun.equations.Lorenz` for the equations and
+See :class:`~hundun.models.odes.Lorenz` for the equations and
 :meth:`~hundun.systems.DynamicalSystems.solve_n_times` for the simulation API.
 
 .. toctree::
@@ -28,7 +28,7 @@ See :class:`~hundun.equations.Lorenz` for the equations and
    :maxdepth: 1
 
    systems
-   equations
+   models
    synchronization
    exploration
    lyapunov

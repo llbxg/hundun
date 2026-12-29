@@ -2,7 +2,8 @@ import unittest
 
 import numpy as np
 
-from hundun.equations import Henon, Logistic, Lorenz
+from hundun.models.maps import Henon, Logistic
+from hundun.models.odes import Lorenz
 from hundun.systems import RK2Midpoint, RK4Classical
 
 

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from numpy.testing import assert_allclose
 
-from hundun.equations import Rossler
+from hundun.models.odes import Rossler
 
 
 class TestRossler(unittest.TestCase):

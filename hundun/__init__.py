@@ -1,6 +1,7 @@
 """
 % Using any of these subpackages requires an explicit import.
-equations
+models.maps
+models.odes
 utils
 """
 from .systems import *  # noqa:

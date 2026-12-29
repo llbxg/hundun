@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from hundun.equations import Lorenz
+from hundun.models.odes import Lorenz
 from hundun.systems import RK2Midpoint, RK4Classical, Solver
 from hundun.systems._solver import rk_step
 

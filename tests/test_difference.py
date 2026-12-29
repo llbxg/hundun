@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from hundun.equations import Henon, Logistic
+from hundun.models.maps import Henon, Logistic
 from hundun.systems import Difference, TimeState
 
 

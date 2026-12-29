@@ -12,7 +12,7 @@ initial states. The first 100 time units are discarded.
 
    import numpy as np
    import hundun as hd
-   from hundun.equations import Rossler
+   from hundun.models.odes import Rossler
 
    models = [Rossler(omega=0.985, u=[1, 0, 0]),
              Rossler(omega=1.015, u=[0, 1, 0])]

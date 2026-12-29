@@ -1,4 +1,4 @@
-from ..systems._differential import Differential as _Differential
+from ...systems import Differential as _Differential
 
 
 class Lorenz(_Differential):

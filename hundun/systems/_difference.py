@@ -39,7 +39,7 @@ class Difference(_DynamicalSystems):
     Iterate the Hénon map twice starting at index 1.
 
     >>> import numpy as np
-    >>> from hundun.equations import Henon
+    >>> from hundun.models.maps import Henon
     >>> model = Henon(t=1, u=np.array([0.5, 0.25]))
     >>> indices, states = model.solve_n_times(2)
     >>> indices.tolist()

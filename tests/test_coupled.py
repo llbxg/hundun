@@ -4,7 +4,8 @@ import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 
 import hundun as hd
-from hundun.equations import Logistic, Rossler
+from hundun.models.maps import Logistic
+from hundun.models.odes import Rossler
 
 
 class Stationary(hd.Differential):

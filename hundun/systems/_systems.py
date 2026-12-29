@@ -45,7 +45,7 @@ class DynamicalSystems(_ABC):
     while keeping the current time and state.
 
     >>> import numpy as np
-    >>> from hundun.equations import Logistic
+    >>> from hundun.models.maps import Logistic
     >>> model = Logistic(u=np.array([0.2]))
     >>> times, states = model.solve_n_times(2)
     >>> times.tolist()
@@ -223,7 +223,7 @@ class DynamicalSystems(_ABC):
         Examples
         --------
         >>> import numpy as np
-        >>> from hundun.equations import Lorenz
+        >>> from hundun.models.odes import Lorenz
         >>> X = Lorenz.get_u_seq(100, u0=np.ones(3), T_0=200)
         >>> X.shape
         (100, 3)

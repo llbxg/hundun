@@ -1,9 +1,6 @@
-# difference
-from .henon import Henon
-from .logistic import Logistic
+"""Compatibility imports for examples using the original equations package."""
 
-# differential
-from .lorenz import Lorenz
-from .rossler import Rossler
+from ..models.maps import Henon, Logistic
+from ..models.odes import Lorenz, Rossler
 
-__all__ = ['Henon', 'Logistic', 'Lorenz', 'Rossler']
+__all__ = ["Henon", "Logistic", "Lorenz", "Rossler"]

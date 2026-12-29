@@ -1,4 +1,4 @@
-from ..systems import Differential as _Differential
+from ...systems import Differential as _Differential
 
 
 class Rossler(_Differential):
