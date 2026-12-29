@@ -4,8 +4,8 @@ import matplotlib as _mpl
 import numpy as _np
 
 from ._utils import (bartlett as _bartlett,
-                     get_minidx_below_seq as _get_minidx_below_seq,
-                     reshape as _reshape)
+                     get_minidx_below_seq as _get_minidx_below_seq)
+from .._validation import as_timeseries
 from ..utils import Drawing as _Drawing
 
 
@@ -24,9 +24,9 @@ def _autocorrelation_function(dim, u_seq, u_bar, tau, N):
     return gamma_seq/gamma_seq[0]
 
 
-def acf(u_seq, tau):
+def acf(u_seq, tau, *, dtype=_np.float64):
     """Compute normalized autocovariances for each signal."""
-    u_seq = _reshape(u_seq)
+    u_seq = as_timeseries(u_seq, dtype=dtype)
 
     N, dim = u_seq.shape
 
@@ -39,9 +39,9 @@ def acf(u_seq, tau):
 
 
 def est_lag_w_acf(u_seq, tau_max, alpha=0.95,
-                  plot=True, path_save_plot=None):
+                  plot=True, path_save_plot=None, *, dtype=_np.float64):
     """Estimate delays using a Bartlett threshold."""
-    rho_seq = acf(u_seq, tau_max)
+    rho_seq = acf(u_seq, tau_max, dtype=dtype)
     var_seq = _bartlett(rho_seq, alpha)
     idx_list = _get_minidx_below_seq(rho_seq, var_seq)
 

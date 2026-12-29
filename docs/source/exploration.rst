@@ -38,6 +38,21 @@ The last 12 observations can only appear in the second column.
    dimensions
    recurrence
 
+Input precision and shape
+-------------------------
+
+The lag scans and estimators, Wayland methods and three
+``calc_dimension_*`` functions accept real arrays, lists and tuples.
+They treat a vector as a single column. Scalars, empty inputs,
+non-finite values and arrays with more than two axes raise
+``ValueError``. Boolean, complex, string and object arrays raise
+``TypeError``.
+
+Input samples default to ``numpy.float64`` even for single-precision
+arrays. Pass ``dtype=np.float32`` explicitly to use single-precision
+samples. Aggregates and returned statistics can still use double
+precision. The embedding function below retains its own dtype rules.
+
 Delay coordinates
 -----------------
 
@@ -64,7 +79,7 @@ Delay coordinates
 Choosing a lag
 --------------
 
-Both scans work independently on each column of a NumPy array. Use
+Both scans work independently on each column. Use
 ``1 <= tau_max < N`` and avoid constant signals.
 With ``plot=True`` the estimators display the scan and optionally save
 it to ``path_save_plot``. Use ``plot=False`` for batch analysis.

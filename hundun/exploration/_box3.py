@@ -3,6 +3,7 @@ from typing import NamedTuple as _NamedTuple
 
 import numpy as _np
 
+from .._validation import as_timeseries
 from ..utils import Drawing as _Drawing
 
 
@@ -21,10 +22,15 @@ class _DimensionResult(_NamedTuple):
 
 
 class CalcDimension(object):
+    max_dim = 3
 
     def __init__(self, u_seq, scale_down, depsilon, base, loop,
-                 batch_ave, min_correlation, plot, path_save_plot):
-        self.dim, self.u_seq = self.check_dim(u_seq)
+                 batch_ave, min_correlation, plot, path_save_plot,
+                 *, dtype=_np.float64):
+        self.u_seq = as_timeseries(u_seq, dtype=dtype)
+        self.dim = self.u_seq.shape[1]
+        if self.max_dim is not None and self.dim > self.max_dim:
+            raise ValueError("Box counting supports one to three variables")
         if scale_down:
             self.u_seq = _scale_down(self.u_seq)
 
@@ -88,7 +94,7 @@ class CalcDimension(object):
             yedges = self.make_edges(y, epsilon)
             value = self.func_for_2dim(x, y, xedges, yedges)
 
-        elif self.dim == 3:
+        else:
             y, z = self.u_seq[:, 1], self.u_seq[:, 2]
             yedges = self.make_edges(y, epsilon)
             zedges = self.make_edges(z, epsilon)
@@ -100,9 +106,6 @@ class CalcDimension(object):
                 value_list.append(self.func_for_2dim(new_x, new_y,
                                                      xedges, yedges))
             value = self.wrap_value_3dim(value_list)
-
-        else:
-            value = 0
 
         return self.wrap_value(value)
 
@@ -165,12 +168,6 @@ class CalcDimension(object):
         return _np.arange(_np.min(a)-ep, _np.max(a)+2*ep, ep)
 
     @staticmethod
-    def check_dim(u_seq):
-        if len(u_seq.shape) == 1:
-            u_seq = u_seq.reshape(len(u_seq), 1)
-        return u_seq.shape[1], u_seq
-
-    @staticmethod
     def make_accuracies(depsilon=0.02, base=7, loop=250):
         '''
         eベースでのaccuracyを作成する. 刻み幅はdepsilonとし,
@@ -225,6 +222,8 @@ class Correlation(CalcDimension):
     '''
     Grassberger-Procaccia Algorithm (グラスバーガー - プロカッチャ アルゴリズム)
     '''
+    max_dim = None
+
     def __init__(self, *args, **kwargs):
         super(Correlation, self).__init__(*args, **kwargs)
         self.distance = _np.array(
@@ -260,10 +259,11 @@ def _correlation_integrals(r, distance, N):
 
 def calc_dimension_capacity(u_seq, depsilon=0.02, base=7, loop=250,
                             min_correlation=0.999, scale_down=True,
-                            batch_ave=10,  plot=True, path_save_plot=None):
+                            batch_ave=10, plot=True, path_save_plot=None,
+                            *, dtype=_np.float64):
     """Estimate capacity dimension from occupied boxes."""
     capacity = Capacity(
-        u_seq, scale_down=scale_down,
+        u_seq, dtype=dtype, scale_down=scale_down,
         depsilon=depsilon, base=base, loop=loop,
         batch_ave=batch_ave, min_correlation=min_correlation,
         plot=plot, path_save_plot=path_save_plot)
@@ -273,10 +273,11 @@ def calc_dimension_capacity(u_seq, depsilon=0.02, base=7, loop=250,
 
 def calc_dimension_information(u_seq, depsilon=0.02, base=7, loop=250,
                                min_correlation=0.999, scale_down=True,
-                               batch_ave=10,  plot=True, path_save_plot=None):
+                               batch_ave=10, plot=True, path_save_plot=None,
+                               *, dtype=_np.float64):
     """Estimate information dimension from box probabilities."""
     infomation = Information(
-        u_seq, scale_down=scale_down,
+        u_seq, dtype=dtype, scale_down=scale_down,
         depsilon=depsilon, base=base, loop=loop,
         batch_ave=batch_ave, min_correlation=min_correlation,
         plot=plot, path_save_plot=path_save_plot)
@@ -286,10 +287,11 @@ def calc_dimension_information(u_seq, depsilon=0.02, base=7, loop=250,
 
 def calc_dimension_correlation(u_seq, depsilon=0.02, base=7, loop=250,
                                min_correlation=0.999, scale_down=True,
-                               batch_ave=10,  plot=True, path_save_plot=None):
+                               batch_ave=10, plot=True, path_save_plot=None,
+                               *, dtype=_np.float64):
     """Estimate correlation dimension from close point pairs."""
     correlation = Correlation(
-        u_seq, scale_down=scale_down,
+        u_seq, dtype=dtype, scale_down=scale_down,
         depsilon=depsilon, base=base, loop=loop,
         batch_ave=batch_ave, min_correlation=min_correlation,
         plot=plot, path_save_plot=path_save_plot)

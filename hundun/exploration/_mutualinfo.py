@@ -2,7 +2,8 @@
 
 import numpy as _np
 
-from ._utils import (reshape as _reshape, get_bottom as _get_bottom)
+from ._utils import get_bottom as _get_bottom
+from .._validation import as_timeseries
 from ..utils import Drawing as _Drawing
 
 
@@ -31,9 +32,9 @@ def calc_joint_entropy(x, y, N, **options):
     return H_xy
 
 
-def mutual_info(u_seq, tau):
+def mutual_info(u_seq, tau, *, dtype=_np.float64):
     """Scan histogram-based mutual information over positive lags."""
-    u_seq = _reshape(u_seq)
+    u_seq = as_timeseries(u_seq, dtype=dtype)
 
     N, dim = u_seq.shape
 
@@ -47,9 +48,10 @@ def mutual_info(u_seq, tau):
     return _np.array(miss).T
 
 
-def est_lag_w_mi(u_seq, tau_max, plot=True, path_save_plot=None):
+def est_lag_w_mi(u_seq, tau_max, plot=True, path_save_plot=None,
+                 *, dtype=_np.float64):
     """Locate the first local minimum of each information curve."""
-    mi_seq = mutual_info(u_seq, tau_max)
+    mi_seq = mutual_info(u_seq, tau_max, dtype=dtype)
     bottom = _get_bottom(mi_seq)
 
     if plot:

@@ -99,7 +99,9 @@ Wayland translation error
 
    For each dimension, draw ``M`` distinct reference rows in each of
    ``Q`` trials using Python's ``random`` module. Set ``reshape=False``
-   only for two-dimensional input. The displacement horizon ``tau``
+   only for two-dimensional input. Both modes validate finite, real
+   samples and use double precision unless ``dtype=np.float32`` is set.
+   The displacement horizon ``tau``
    counts original rows independently of the embedding delay ``T``.
 
    For the selected ``K`` neighbors, the current calculation is

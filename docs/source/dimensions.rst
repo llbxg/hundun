@@ -29,8 +29,11 @@ Scale selection
 The three ``calc_dimension_*`` functions return a single float and
 share these options.
 
-* ``u_seq`` is a NumPy array with one point per row. For box counting,
-  use one to three coordinates. A scalar series may have shape ``(N,)``.
+* ``u_seq`` has one point per row. A scalar series may have shape ``(N,)``.
+  Capacity and information dimension raise ``ValueError`` above three
+  coordinates. Correlation dimension accepts more than three.
+* ``dtype`` sets the input precision. See :doc:`exploration` for the
+  shared validation rules.
 * ``scale_down=True`` divides every coordinate by the largest coordinate
   range. This preserves relative scales. At least one range must be positive.
 * ``base``, ``depsilon`` and ``loop`` generate ``loop + 1`` scales in
