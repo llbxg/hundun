@@ -71,7 +71,8 @@ Updating older examples
    * - ``bartlett`` and ``est_lag_w_acf``
      - Pass ``n_samples=len(x)`` to ``bartlett`` for a truncated ACF.
        The estimator supplies it automatically. Each threshold uses
-       only earlier positive lags.
+       only earlier positive lags. A missing crossing now gives
+       ``None``. Replace tests for ``lag == 0`` with ``lag is None``.
    * - ``est_lag_w_mi``
      - The estimator now returns lags in samples. Remove any extra
        ``+ 1`` adjustment. Each histogram in ``mutual_info`` uses the
@@ -89,6 +90,11 @@ Updating older examples
    * - ``fnn``, ``afn`` and ``wayland``
      - See :doc:`neighbors` for the explicit estimators and their
        return values. The older wrappers have different return types.
+   * - Removed ``get_bottom`` and ``get_minidx_below_seq``
+     - Use ``est_lag_w_mi`` or ``est_lag_w_acf`` for delays in samples.
+       For arbitrary curves, use ``scipy.signal.argrelmin`` or
+       ``np.flatnonzero(values < thresholds)`` on each column. Check for
+       empty results before selecting the first index.
    * - ``calc_correlation_dimention_w_gp``
      - :func:`~hundun.exploration.calc_dimension_correlation` returns a
        scalar and uses different scaling and window selection.

@@ -3,7 +3,7 @@
 import numpy as _np
 
 from ._embedding import _lagged_pair
-from ._utils import get_bottom as _get_bottom
+from ._selection import _first_minimum
 from .._validation import as_integer, as_timeseries
 from ..utils import Drawing as _Drawing
 
@@ -82,7 +82,7 @@ def est_lag_w_mi(u_seq, tau_max, plot=True, path_save_plot=None,
     [2]
     """
     mi_seq = mutual_info(u_seq, tau_max, dtype=dtype)
-    lags = [None if i is None else int(i) + 1 for i in _get_bottom(mi_seq)]
+    lags = [_first_minimum(column, offset=1) for column in mi_seq.T]
 
     if plot:
         d = _Drawing()

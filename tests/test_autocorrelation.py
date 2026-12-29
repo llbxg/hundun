@@ -62,8 +62,13 @@ class TestBartlett(unittest.TestCase):
         assert_allclose(bartlett(rho, 0.975), 1.959963984540054 / np.sqrt(2))
 
     def test_short_scans(self):
-        self.assertEqual(est_lag_w_acf([0, 1], 1, plot=False), [0])
+        self.assertEqual(est_lag_w_acf([0, 1], 1, plot=False), [None])
         self.assertEqual(est_lag_w_acf([0, 1], 2, plot=False), [1])
+
+    def test_missing_crossing_in_one_column(self):
+        with patch("hundun.exploration._autocorrelation._Drawing.show"):
+            result = est_lag_w_acf([[0, 1], [1, 1], [2, 1]], 3)
+        self.assertEqual(result, [1, None])
 
     def test_invalid_sample_count(self):
         rho = np.ones((3, 1))

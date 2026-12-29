@@ -95,19 +95,12 @@ Autocorrelation
 
 .. autofunction:: est_lag_w_acf
 
-   Return a list of the first positive lags where the signed
-   autocorrelation falls strictly below the Bartlett threshold. Zero
-   means there was no crossing. Use ``tau_max=N`` to include the
-   final lag, which has only one pair. For an undefined constant column
-   the estimator also returns zero.
+   Return one lag per column. The first positive lag where the signed
+   autocorrelation falls strictly below the Bartlett threshold wins.
+   A constant column or a scan without a crossing gives ``None``.
+   Use ``tau_max=N`` to include the final lag, which has only one pair.
 
 .. autofunction:: bartlett
-
-.. autofunction:: get_minidx_below_seq
-
-   Compare two arrays of shape ``(L, P)`` column by column using
-   ``rho_seq < var_seq``. Return a list of first matching row indices.
-   Check ``(rho_seq < var_seq).any(axis=0)`` to detect missing crossings.
 
 Mutual information
 ^^^^^^^^^^^^^^^^^^
@@ -119,9 +112,3 @@ Mutual information
    is always zero. Use a shorter scan to retain more observations.
 
 .. autofunction:: est_lag_w_mi
-
-.. autofunction:: get_bottom
-
-   For each column of a two-dimensional sequence, return the first
-   interior index strictly below its two neighbors with value at most
-   ``threshold``. The result is a tuple with ``None`` for missing minima.

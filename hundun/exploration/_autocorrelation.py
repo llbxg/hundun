@@ -3,8 +3,10 @@ from itertools import cycle as _cycle
 import matplotlib as _mpl
 import numpy as _np
 
+from scipy.stats import norm as _norm
+
 from ._embedding import _lagged_pair
-from ._utils import bartlett as _bartlett
+from ._selection import _first_match
 from .._validation import as_integer, as_timeseries
 from ..utils import Drawing as _Drawing
 
@@ -56,15 +58,61 @@ def acf(u_seq, tau, *, dtype=_np.float64):
     return cov / variance
 
 
+def bartlett(seq, alpha=0.95, *, n_samples=None):
+    r"""Compute Bartlett thresholds for autocorrelations starting at lag zero.
+
+    For positive lag :math:`h` and original sample count :math:`N`,
+
+    .. math::
+
+        B_h = \Phi^{-1}(\alpha)
+              \sqrt{\frac{1+2\sum_{j=1}^{h-1}\rho_j^2}{N}}.
+
+    Parameters
+    ----------
+    seq : array_like of shape (L, P)
+        Autocorrelations for lags zero through L - 1, one column per signal.
+    alpha : float, default=0.95
+        Probability used for the standard normal quantile.
+    n_samples : int, optional
+        Number of observations in the original series. Supply this for
+        a truncated scan. Omitting it assumes all N lags are present.
+
+    Returns
+    -------
+    numpy.ndarray of shape (L, P)
+        Thresholds aligned with the input. Row zero repeats the lag-one
+        baseline for plotting. Lag estimation starts at lag one.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from hundun.exploration import acf, bartlett
+    >>> x = np.arange(100)
+    >>> bartlett(acf(x, 5), n_samples=len(x))[1].round(4).tolist()
+    [0.1645]
+    """
+    rho = _np.asarray(seq, dtype=_np.float64)
+    if rho.ndim != 2 or not rho.size:
+        raise ValueError("Expected a nonempty matrix of autocorrelations")
+    if n_samples is None:
+        n_samples = len(rho)
+    n_samples = as_integer(n_samples, "n_samples")
+    if n_samples < len(rho):
+        raise ValueError("n_samples must be at least the number of lags")
+
+    sums = _np.zeros_like(rho)
+    sums[2:] = _np.cumsum(rho[1:-1] ** 2, axis=0)
+    return _norm.ppf(alpha) * _np.sqrt((1 + 2 * sums) / n_samples)
+
+
 def est_lag_w_acf(u_seq, tau_max, alpha=0.95,
                   plot=True, path_save_plot=None, *, dtype=_np.float64):
-    """Estimate delays using a Bartlett threshold."""
+    """Return the first positive Bartlett crossing per column or None."""
     rho_seq = acf(u_seq, tau_max, dtype=dtype)
-    thresholds = _bartlett(rho_seq, alpha, n_samples=len(u_seq))
-    crossings = rho_seq < thresholds
-    crossings[0] = False
-    # argmax returns zero when no positive lag crosses the threshold.
-    idx_list = crossings.argmax(axis=0).tolist()
+    thresholds = bartlett(rho_seq, alpha, n_samples=len(u_seq))
+    crossings = rho_seq[1:] < thresholds[1:]
+    idx_list = [_first_match(column, offset=1) for column in crossings.T]
 
     if plot:
         color = _cycle(_mpl.rcParams['axes.prop_cycle'])
@@ -76,7 +124,7 @@ def est_lag_w_acf(u_seq, tau_max, alpha=0.95,
                          linestyle='dashed')
             d[0, 0].stem(rho_seq[:, i], label=f'acf - {i}',
                          markerfmt='.', linefmt=c)
-            if idx:
+            if idx is not None:
                 d[0, 0].scatter(idx, rho_seq[idx, i],
                                 zorder=10, marker='o', color='red', s=20)
 
