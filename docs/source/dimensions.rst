@@ -89,6 +89,27 @@ qualifies, the first window is used.
 Correlation integral
 --------------------
 
+.. autofunction:: count_pairs
+
+   For radius :math:`r` and Theiler window :math:`W`, the raw count is
+
+   .. math::
+
+      M_W(r)=\sum_{i<j,\ j-i>W}
+          \mathbf{1}_{\|\mathbf{x}_i-\mathbf{x}_j\|_2<r}.
+
+   >>> import hundun as hd
+   >>> hd.count_pairs([0, 0, 1, 3], radii=[1, 2, 4]).tolist()
+   [1, 3, 6]
+   >>> hd.count_pairs([0, 0, 1, 3], radii=[1, 2, 4], theiler=1).tolist()
+   [0, 1, 3]
+
+   Equal coordinates at different times count for positive radii if
+   they pass the time window. A window excluding every pair gives zeros.
+   For the fraction of eligible pairs, divide by
+   :math:`(N-W)(N-W-1)/2` when :math:`0\le W<N-1`. The existing
+   dimension estimator uses :math:`2M_0(r)/N^2`.
+
 .. autofunction:: calc_dimension_correlation
 
    For Euclidean distances between distinct rows, the implementation uses

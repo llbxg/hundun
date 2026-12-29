@@ -3,6 +3,7 @@ from ._autocorrelation import acf, est_lag_w_acf
 from ._fnn import fnn, est_dimension_w_fnn
 from ._gp import calc_correlation_dimention_w_gp
 from ._mutualinfo import mutual_info, est_lag_w_mi
+from ._measures import count_pairs
 from ._neighbors import knn
 from ._recurrenceplot import (calc_recurrence_plot, recurrence_matrix,
                               show_recurrence_plot,
@@ -18,7 +19,7 @@ __all__ = ['calc_dimension_capacity', 'calc_dimension_information',
            'embedding', 'lagged_pair', 'knn', 'get_bottom', 'bartlett',
            'get_minidx_below_seq',
            'calc_recurrence_plot', 'show_recurrence_plot',
-           'recurrence_matrix', 'simple_threshold',
+           'recurrence_matrix', 'simple_threshold', 'count_pairs',
            'mutual_info', 'est_lag_w_mi', 'calc_correlation_dimention_w_gp',
            'fnn', 'est_dimension_w_fnn', 'acf', 'est_lag_w_acf', 'afn',
            'est_dimension_w_afn']
