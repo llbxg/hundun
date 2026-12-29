@@ -5,6 +5,7 @@ import numpy as _np
 
 
 def calc_les_difference(difference, N=5000, **options):
+    """Estimate per-iteration exponents for a discrete map."""
     model = _make_model(difference, **options)
 
     if model.dim == 1:

@@ -19,7 +19,7 @@ from ..systems._difference import Difference as _Difference
 
 
 def calc_les(system, **options):
-
+    """Estimate Lyapunov exponents for a map or continuous model."""
     if issubclass(system, _Differential):
         return calc_les_differential(system, **options)
 

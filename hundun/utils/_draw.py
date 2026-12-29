@@ -57,6 +57,7 @@ def _set_axis_label(ax, *xyz_labels, tex=True):
 
 
 class Drawing(object):
+    """Create a grid of Matplotlib axes and a shared figure."""
 
     def __init__(self, rows=1, cols=1, number=False, three=False,
                  figsize=None, dpi=150, space=None, config=None,
@@ -115,23 +116,38 @@ class Drawing(object):
         return self.ax[key]
 
     def cmap(self, cmap='viridis'):
+        """Look up a named color map through Matplotlib's legacy cm API.
+
+        If cm.get_cmap is unavailable, use matplotlib.colormaps[cmap].
+        """
         return _plt.cm.get_cmap(cmap)
 
     def legend(self, **params):
+        """Add a legend to the current axes using Matplotlib keywords."""
         _plt.legend(**params).get_frame().set_linewidth(0.5)
 
     def show(self):
+        """Display open figures using the active Matplotlib backend."""
         _plt.show()
 
     def save(self, path, dpi=200):
+        """Save the current figure to path at the supplied resolution."""
         _plt.savefig(path, dpi=dpi)
 
     def close(self):
+        """Close the current Matplotlib figure."""
         _plt.close()
 
     @classmethod
     def plot_a_and_b(cls, u_seq_a, u_seq_b=None, /, legend=True,
                      color=None, name=None, u_seq_more=[], *args, **kwargs):
+        """Return a Drawing comparing one or more trajectories.
+
+        Supply one or two positional arrays with at least three columns.
+        With a second trajectory, u_seq_more adds further arrays. The
+        color and name sequences cycle across trajectories. Set legend
+        to False to hide the key. Extra options configure the drawing.
+        """
         d = cls(1, 2, *args, **kwargs)
         ax_label = ['x', 'y', 'z']
         for i, (a, b) in enumerate(zip([0, 2], [1, 1])):
@@ -158,7 +174,12 @@ class Drawing(object):
 
     @classmethod
     def trajectory_3d(cls, u_seq, shadow=True, interval=30, *args, **kargs):
+        """Return a Drawing and a Matplotlib FuncAnimation.
 
+        Pass a nonempty trajectory of shape (N, 3). Set shadow to False
+        to omit the three projected traces. The frame interval is in
+        milliseconds. Extra drawing options include figsize and dpi.
+        """
         x, y, z = u_seq[:, 0], u_seq[:, 1], u_seq[:, 2]
         u_left = _np.min(u_seq, axis=0)
         u_right = _np.max(u_seq, axis=0)

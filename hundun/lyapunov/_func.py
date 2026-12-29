@@ -13,6 +13,7 @@ def _calc_lyapunov_dimension(les):
 
 
 def calc_lyapunov_dimension(les):
+    """Compute a dimension from ordered Lyapunov exponents."""
     if not isinstance(les, _np.ndarray):
         les = _np.array(les)
     return _calc_lyapunov_dimension(les)

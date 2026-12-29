@@ -10,7 +10,7 @@ def sorting(_les_seq, _les, dim):
 
 
 def calc_les_differential(differential, **options):
-
+    """Select an estimator for a continuous model class."""
     if differential().jacobian() is None:
         return calc_les_differential_w_orth(differential, **options)
 
@@ -24,7 +24,7 @@ def calc_les_differential_w_qr(differential,
                                error_func=False,
                                dynamic_func=False,
                                **options):
-
+    """Estimate the spectrum using the vector-field Jacobian."""
     model = _make_model(differential, h=h, u0=u0, **options)
 
     if error_func or dynamic_func:
@@ -62,7 +62,7 @@ def calc_max_le_differential(differential,
                              error_func=False,
                              dynamic_func=False,
                              **options):
-
+    """Track growth along one repeatedly rescaled perturbation."""
     model = _make_model(differential, u0=u0, h=h, **options)
 
     if error_func or dynamic_func:
@@ -114,7 +114,7 @@ def calc_les_differential_w_orth(differential,
                                  error_func=False,
                                  dynamic_func=False,
                                  **options):
-
+    """Track a set of perturbed trajectories without a Jacobian."""
     model = _make_model(differential, u0=u0, h=h, **options)
 
     if error_func or dynamic_func:
