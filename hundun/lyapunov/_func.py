@@ -1,25 +1,22 @@
-from itertools import accumulate as _accumulate
-from operator import add as _add
-
-import numpy as _np
+import numpy as np
 
 
-def _calc_lyapunov_dimension(les):
-    sum_le = _np.array(list(_accumulate(les, _add)))
-    ok = les[sum_le > 0]
-    d = len(ok)
+def kaplan_yorke(exponents):
+    """Compute the Kaplan–Yorke dimension from a complete real spectrum."""
+    values = np.asarray(exponents)
+    if values.ndim != 1 or not values.size or values.dtype.kind not in 'iuf':
+        raise ValueError("Expected a nonempty vector of real exponents")
+    if np.isnan(values).any() or np.isposinf(values).any():
+        raise ValueError("Exponents cannot contain NaN or positive infinity")
+    rates = np.sort(values.astype(float))[::-1]
+    totals = np.cumsum(rates)
+    negative = np.flatnonzero(totals < 0)
+    if not negative.size:
+        return float(len(rates))
+    j = int(negative[0])
+    if j == 0:
+        return 0.0
+    return float(j + totals[j - 1] / abs(rates[j]))
 
-    return d + sum(ok)/_np.abs(les[d])
 
-
-def calc_lyapunov_dimension(les):
-    """Compute a dimension from ordered Lyapunov exponents."""
-    if not isinstance(les, _np.ndarray):
-        les = _np.array(les)
-    return _calc_lyapunov_dimension(les)
-
-
-if __name__ == '__main__':
-    les = [0.943, 0.020, -14.667]
-    D_L = calc_lyapunov_dimension(les)
-    print(D_L)
+calc_lyapunov_dimension = kaplan_yorke

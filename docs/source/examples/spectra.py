@@ -3,21 +3,16 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from hundun import calc_les
+from hundun import lyapunov
 from hundun.models.maps import Henon, Logistic
 from hundun.models.odes import Lorenz
-
-
-class LorenzWithoutJacobian(Lorenz):
-    def jacobian(self):
-        return None
 
 
 def estimate(model, start, **params):
     orbit = model.on_attractor(u0=start, T_0=200, **params)
     if not np.isfinite(orbit.u).all():
         return np.full(orbit.dim, np.nan)
-    return calc_les(model, N=400, u0=orbit.u, **params)[1]
+    return lyapunov.qr(orbit, N=400).exponents
 
 
 # A zero derivative gives log(0). Mask non-finite estimates for plotting.
@@ -42,9 +37,8 @@ for i, ax in enumerate(axes):
     ax.set(xlabel="a", ylabel="b", title=f"QR direction {i + 1}")
     fig.colorbar(mesh, ax=ax)
 
-np.random.seed(42)
-u0 = Lorenz.on_attractor(u0=[1, 1, 1], T_0=2000).u
-for system in (Lorenz, LorenzWithoutJacobian):
-    history, rates = calc_les(system, N=500, h=0.01, u0=u0.copy())
-    print(system.__name__, rates)
+orbit = Lorenz.on_attractor(u0=[1, 1, 1], T_0=2000, h=0.01)
+for method in (lyapunov.qr, lyapunov.perturbation):
+    result = method(orbit, N=500)
+    print(method.__name__, result.exponents)
 plt.show()

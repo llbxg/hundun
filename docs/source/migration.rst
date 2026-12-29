@@ -136,6 +136,26 @@ before passing the rule to ``image`` or ``show``.
        scalar and uses different scaling and window selection. See
        :ref:`gp-migration` for access to intermediate values.
 
+Lyapunov estimates
+------------------
+
+The automatic ``calc_les`` dispatcher was removed. For example, replace
+``calc_les(Logistic, N=500, u0=0.2, a=4)`` with
+
+>>> from hundun import lyapunov
+>>> from hundun.models.maps import Logistic
+>>> model = Logistic(u=0.2, a=4)
+>>> result = lyapunov.qr(model, N=500)
+>>> history, spectrum = result.history, result.exponents
+
+Choose ``lyapunov.perturbation`` for full spectra without Jacobians or
+``lyapunov.maximum`` for one rate. Pass the step size to the ODE
+constructor. Use ``Model.on_attractor(...)`` for explicit transient removal.
+The new functions use exactly N updates and return the last cumulative
+estimate. To average the last 100 rows use ``result.history[-100:].mean(axis=0)``.
+Map evaluation times and ODE tangent integration have changed, so the
+numbers can differ. See :doc:`lyapunov` for details.
+
 .. _gp-migration:
 
 Grassberger–Procaccia scans

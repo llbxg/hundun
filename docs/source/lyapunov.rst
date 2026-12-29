@@ -18,14 +18,13 @@ longer trajectories. For a flow also check sensitivity to the step size.
    :alt: Two running Lyapunov exponent estimates for the Hénon map.
 
    import matplotlib.pyplot as plt
-   import numpy as np
-   import hundun as hd
+   from hundun import lyapunov
    from hundun.models.maps import Henon
 
-   history, spectrum = hd.calc_les(Henon, N=3000, u0=[0, 0])
+   result = lyapunov.qr(Henon(u=[0, 0]), N=3000)
    fig, ax = plt.subplots(figsize=(7, 3), layout="constrained")
-   for values, color, label in zip(history.T, ["#146c76", "#914529"], ["1", "2"]):
-       ax.plot(np.arange(1, len(values) + 1), values, color=color, label=label)
+   for values, color, label in zip(result.history.T, ["#146c76", "#914529"], ["1", "2"]):
+       ax.plot(result.times, values, color=color, label=label)
    ax.axhline(0, color="0.5", lw=0.8)
    ax.set(xscale="log", xlabel="QR updates", ylabel="Rate per iteration")
    ax.legend(title="Direction", ncols=2)
@@ -37,19 +36,113 @@ axis makes the early changes visible.
 Choosing a method
 -----------------
 
-.. autofunction:: hundun.calc_les
-
-   Pass a **model class**, such as ``Henon`` or ``Lorenz``. The function
-   constructs a fresh model. It returns ``(history, spectrum)`` with one
-   column per state variable and one final estimate per column. The
-   spectrum averages the last running estimates. It is not automatically
-   sorted for the QR methods.
-
-   Supply ``u0`` for a fixed initial state at time zero. Omitting it uses
-   ``on_attractor`` with a random start and a discarded transient.
-   Pass model parameters such as ``a`` or ``r`` as keywords.
-
 .. currentmodule:: hundun.lyapunov
+
+Pass a model instance to the chosen estimator. It starts at the current
+time and state, using the configured parameters, precision and step size.
+The estimator works on a private copy and leaves existing recordings
+untouched. A custom model must support deep copying. To remove a transient,
+advance the model explicitly before the estimate.
+
+>>> from hundun import lyapunov
+>>> from hundun.models.maps import Logistic
+>>> model = Logistic(a=4, u=0.2)
+>>> result = lyapunov.qr(model, N=500)
+>>> result.history.shape, result.exponents.shape, result.times.shape
+((500, 1), (1,), (500,))
+>>> model.t, float(model.u[0])
+(0, 0.2)
+
+.. autoclass:: LyapunovResult
+
+   For :math:`N` steps and :math:`D` directions, ``history`` has shape
+   ``(N, D)``. Rows contain cumulative rates. The final row gives
+   ``exponents`` in descending order. The same column permutation applies
+   to all rows. ``times`` measures elapsed time from the input state,
+   starting at one iteration for maps or one step :math:`h` for flows.
+   Running log sums and times use double precision.
+
+Jacobian method
+---------------
+
+.. autofunction:: qr
+
+   For maps, start with :math:`Q_0=I` and factor the tangent update
+   at the state before each iteration. A zero derivative can give a
+   negative infinite rate.
+
+   .. math::
+
+      Q_{i+1}R_i=J_i Q_i,\qquad
+      \lambda_j(k)=\frac{1}{kh}\sum_{i=0}^{k-1}\ln |(R_i)_{jj}|.
+
+   For maps :math:`h=1`. For ODEs, integrate the following equations
+   together over each step with :math:`V(t_i)=Q_i`. Factor the resulting
+   :math:`V(t_{i+1})` to obtain the next basis and triangular factor.
+
+   .. math::
+
+      \dot{x}=f(t,x),\qquad \dot V=J(t,x)V.
+
+   The Jacobian must use the current model state and time at each RK4 stage.
+   For background see Skokos, `The Lyapunov Characteristic Exponents and
+   their computation <https://arxiv.org/abs/0811.0882>`_.
+
+Perturbed trajectories
+----------------------
+
+.. autofunction:: perturbation
+
+   Start with coordinate vectors. At each step, advance a reference and
+   perturbed states from the same time. Apply QR to the columns
+
+   .. math::
+
+      v_j=\frac{\Phi_h(t,x+\varepsilon q_j)-\Phi_h(t,x)}{\varepsilon}.
+
+   Accumulate the diagonal log growth as above. Check sensitivity to
+   the offset, especially with float32 or large state values. An offset
+   that rounds away completely raises a ValueError.
+
+.. autofunction:: maximum
+
+   Each rescaling covers one iteration or one time step. Divide by the
+   total elapsed time. Use the complete spectrum for dimension estimates.
+
+>>> from hundun.models.odes import Lorenz
+>>> orbit = Lorenz.on_attractor(u0=[1, 1, 1], h=0.01, T_0=200)
+>>> analytic = lyapunov.qr(orbit, N=100)
+>>> numerical = lyapunov.perturbation(orbit, N=100, epsilon=1e-6)
+>>> largest = lyapunov.maximum(orbit, N=100, seed=42)
+>>> analytic.history.shape, numerical.history.shape, largest.history.shape
+((100, 3), (100, 3), (100, 1))
+
+These short runs illustrate the interface. Check convergence before
+interpreting the rates.
+
+Lyapunov dimension
+------------------
+
+.. autofunction:: kaplan_yorke
+
+   The rates are sorted in descending order. Let :math:`j` be the last
+   index with nonnegative partial sum :math:`S_j`, including :math:`S_0=0`.
+
+   .. math::
+
+      D_{KY}=j+\frac{S_j}{|\lambda_{j+1}|}.
+
+   When all partial sums are nonnegative, the result is the total number
+   of exponents. The earlier name ``calc_lyapunov_dimension`` remains available.
+
+   >>> lyapunov.kaplan_yorke([0.4, -1.6])
+   1.25
+
+Earlier class-based functions
+-----------------------------
+
+The following entry points retain their earlier numerical conventions.
+For new analyses use the instance methods above.
 
 Maps
 ----
@@ -70,12 +163,6 @@ Maps
    A map with ``D > 1`` returns ``(N + 1, D)``. Both average up to the
    last 100 rows. A zero derivative can produce a negative infinite rate.
 
-   >>> from hundun.models.maps import Logistic
-   >>> from hundun import calc_les
-   >>> history, spectrum = calc_les(Logistic, N=500, u0=0.2)
-   >>> history.shape, spectrum.shape
-   ((500, 1), (1,))
-
 Continuous systems
 ------------------
 
@@ -85,17 +172,7 @@ Continuous systems
    It selects QR when the model supplies a Jacobian and the perturbation
    method otherwise. The class must support construction without arguments.
 
-.. code-block:: python
-
-   from hundun import calc_les
-   from hundun.models.odes import Lorenz
-
-   history, spectrum = calc_les(Lorenz, u0=[1, 1, 1], h=0.001,
-                                N=5000, n_average=100)
-   assert history.shape == (5000, 3)
-
-This short run illustrates the interface. It provides only five time
-units of data. For all continuous estimators, ``h`` sets the step,
+For the earlier continuous estimators, ``h`` sets the step,
 ``N`` the step count and ``n_average`` the number of final running
 estimates to average. A nonempty ``dynamic_para`` list supplies one
 keyword dictionary per step and its length replaces ``N``. The legacy
@@ -139,24 +216,3 @@ and, for QR, ``dynamic_jacobian``. Keep them false for built-in models.
       full blocks the code divides accumulated log growth by
       :math:`(k+1)/s`. Physical elapsed time is :math:`khs`.
       Verify the normalization before comparing with a per-time exponent.
-
-Lyapunov dimension
-------------------
-
-.. autofunction:: calc_lyapunov_dimension
-
-   Pass a descending one-dimensional spectrum ``les``. For the last
-   strictly positive partial sum :math:`S_j=\sum_{i=1}^j\lambda_i`,
-   the implemented Kaplan–Yorke expression is
-
-   .. math::
-
-      D_{\rm L}=j+\frac{S_j}{|\lambda_{j+1}|}.
-
-   The formula requires a following nonzero exponent. If all partial
-   sums are positive the function raises ``IndexError``. With no positive
-   sum it uses :math:`j=0`. Check for zero denominators before calling.
-
-   >>> from hundun import calc_lyapunov_dimension
-   >>> float(calc_lyapunov_dimension([0.4, -1.6]))
-   1.25
