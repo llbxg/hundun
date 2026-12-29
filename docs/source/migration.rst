@@ -68,6 +68,10 @@ Updating older examples
      - The output defaults to float64. Use ``dtype=np.float32`` for
        single precision. Use ``delays=[0, 1, 4]`` in place of ``T, D``
        for unevenly spaced coordinates. See :doc:`exploration`.
+   * - ``est_lag_w_mi``
+     - The estimator now returns lags in samples. Remove any extra
+       ``+ 1`` adjustment. Each histogram in ``mutual_info`` uses the
+       number of available pairs, so estimates may change.
    * - ``fnn``, ``afn`` and ``wayland``
      - See :doc:`neighbors` for the explicit estimators and their
        return values. The older wrappers have different return types.

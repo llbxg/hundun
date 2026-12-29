@@ -86,8 +86,7 @@ it to ``path_save_plot``. Use ``plot=False`` for batch analysis.
    rho = ex.acf(x, tau=40)
    mi = ex.mutual_info(x, tau=40)
    acf_lag = ex.est_lag_w_acf(x, tau_max=40, plot=False)[0]
-   index = ex.est_lag_w_mi(x, tau_max=40, plot=False)[0]
-   mi_lag = None if index is None else index + 1
+   mi_lag = ex.est_lag_w_mi(x, tau_max=40, plot=False)[0]
 
 Autocorrelation
 ^^^^^^^^^^^^^^^
@@ -125,29 +124,11 @@ Mutual information
 
 .. autofunction:: mutual_info
 
-   Return a ``(tau, P)`` scan starting at **lag one**. For each lag
-   :math:`k`, pair ``x[:-k]`` with ``x[k:]``. Each marginal uses 32 bins
-   and the joint histogram uses a 32 by 32 grid. The target quantity in
-   bits is
-
-   .. math::
-
-      I(X;Y)=H(X)+H(Y)-H(X,Y),\qquad
-      H(X)=-\sum_{p_i>0}p_i\log_2 p_i.
-
-   .. warning::
-
-      The implementation divides counts by :math:`N`. The resulting
-      weights sum to :math:`(N-k)/N`. It also adds :math:`10^{-15}`
-      inside each logarithm. Treat the returned values as a scan with
-      lag-dependent normalization.
+   For a lag ``k`` returned by :func:`est_lag_w_mi`, read row ``k - 1``.
+   At the largest possible lag only one pair remains, so the estimate
+   is always zero. Use a shorter scan to retain more observations.
 
 .. autofunction:: est_lag_w_mi
-
-   Return a list of zero-based row indices of the first strict local
-   minimum per column, or ``None`` when absent. Add one to each valid
-   index for the physical lag in samples. Use ``plot=False`` if a minimum
-   may be missing.
 
 .. autofunction:: get_bottom
 

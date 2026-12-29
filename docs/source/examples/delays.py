@@ -19,9 +19,9 @@ for panel, delay in enumerate(range(1, 23, 3), start=1):
     ax.set_title(f"T = {delay}")
 
 lags = ex.est_lag_w_acf(U, tau_max=80, plot=False)
-indices = ex.est_lag_w_mi(U, tau_max=80, plot=False)
+mi_lags = ex.est_lag_w_mi(U, tau_max=80, plot=False)
 print("ACF indices", lags)
-print("MI delays", [None if i is None else i + 1 for i in indices])
+print("MI delays", mi_lags)
 fig, axes = plt.subplots(2, 1, constrained_layout=True)
 axes[0].plot(np.arange(80), ex.acf(U, 80))
 axes[0].set_ylabel("Autocorrelation")
