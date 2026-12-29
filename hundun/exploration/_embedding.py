@@ -50,6 +50,11 @@ def lagged_pair(u_seq, lag, *, dtype=np.float64):
     lag = _integer(lag, "lag")
     if not 0 <= lag < len(samples):
         raise ValueError("lag must satisfy 0 <= lag < number of samples")
+    return _lagged_pair(samples, lag)
+
+
+def _lagged_pair(samples, lag):
+    """Slice validated samples without rescanning them for each lag."""
     return samples[:len(samples) - lag], samples[lag:]
 
 

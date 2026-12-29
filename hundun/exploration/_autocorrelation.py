@@ -3,39 +3,58 @@ from itertools import cycle as _cycle
 import matplotlib as _mpl
 import numpy as _np
 
+from ._embedding import _integer, _lagged_pair
 from ._utils import (bartlett as _bartlett,
                      get_minidx_below_seq as _get_minidx_below_seq)
 from .._validation import as_timeseries
 from ..utils import Drawing as _Drawing
 
 
-def _autocovariance_function(dim, u_seq, u_bar, tau, N):
-
-    value = _np.zeros(dim)
-
-    for t in range(N-1-tau):
-        value += (u_seq[t]-u_bar)*(u_seq[t+tau]-u_bar)
-
-    return value/(N-tau)
-
-
-def _autocorrelation_function(dim, u_seq, u_bar, tau, N):
-    gamma_seq = _autocovariance_function(dim, u_seq, u_bar, tau, N)
-    return gamma_seq/gamma_seq[0]
-
-
 def acf(u_seq, tau, *, dtype=_np.float64):
-    """Compute normalized autocovariances for each signal."""
-    u_seq = as_timeseries(u_seq, dtype=dtype)
+    r"""Compute normalized autocovariances for each signal.
 
-    N, dim = u_seq.shape
+    For lag :math:`k`, use all :math:`N-k` pairs and the full-column mean.
 
-    u_bar = _np.average(u_seq, axis=0)
+    .. math::
 
-    gamma_seq = _np.array([_autocovariance_function(dim, u_seq, u_bar, t, N)
-                           for t in range(tau)])
+        g_k = \frac{1}{N-k}\sum_{i=0}^{N-k-1}
+            (x_i-\bar{x})(x_{i+k}-\bar{x}),\qquad \rho_k=g_k/g_0.
 
-    return gamma_seq/gamma_seq[0]
+    Parameters
+    ----------
+    u_seq : array_like of shape (N,) or (N, P)
+        Real samples in time order.
+    tau : int
+        Number of lags, from 1 to N inclusive. The first lag is zero.
+    dtype : {numpy.float64, numpy.float32}, default=numpy.float64
+        Input precision. Products are averaged in double precision.
+
+    Returns
+    -------
+    numpy.ndarray of shape (tau, P)
+        One column per signal. Constant columns give NaN. The number of
+        pairs varies by lag, so estimates can exceed one in magnitude.
+
+    Examples
+    --------
+    >>> from hundun.exploration import acf
+    >>> acf([0, 1, 2], tau=3).ravel().tolist()
+    [1.0, 0.0, -1.5]
+    """
+    samples = as_timeseries(u_seq, dtype=dtype)
+    tau = _integer(tau, "tau")
+    if not 1 <= tau <= len(samples):
+        raise ValueError("tau must be between 1 and the sample count")
+
+    centered = samples - samples.mean(axis=0)
+    cov = _np.empty((tau, samples.shape[1]), dtype=_np.float64)
+    for lag in range(tau):
+        left, right = _lagged_pair(centered, lag)
+        cov[lag] = (left * right).mean(axis=0, dtype=_np.float64)
+
+    variance = cov[0].copy()
+    variance[(samples == samples[0]).all(axis=0) | (variance == 0)] = _np.nan
+    return cov / variance
 
 
 def est_lag_w_acf(u_seq, tau_max, alpha=0.95,
@@ -54,7 +73,7 @@ def est_lag_w_acf(u_seq, tau_max, alpha=0.95,
                          label=f'standard error - {i}', color=c,
                          linestyle='dashed')
             d[0, 0].stem(rho_seq[:, i], label=f'acf - {i}',
-                         markerfmt='.', linefmt=c, use_line_collection=True)
+                         markerfmt='.', linefmt=c)
             d[0, 0].scatter(idx, rho_seq[idx, i],
                             zorder=10, marker='o', color='red', s=20)
 

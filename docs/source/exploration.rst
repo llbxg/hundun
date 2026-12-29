@@ -71,8 +71,9 @@ keeps its column axis in both outputs.
 Choosing a lag
 --------------
 
-Both scans work independently on each column. Use
-``1 <= tau_max < N`` and avoid constant signals.
+Both scans work independently on each column. ACF starts at lag zero
+and accepts ``1 <= tau_max <= N``. Mutual information starts at lag one,
+so use ``1 <= tau_max < N``. Avoid constant signals.
 With ``plot=True`` the estimators display the scan and optionally save
 it to ``path_save_plot``. Use ``plot=False`` for batch analysis.
 
@@ -93,27 +94,13 @@ Autocorrelation
 
 .. autofunction:: acf
 
-   Return an array of shape ``(tau, P)`` for lags zero through ``tau - 1``.
-   For each column, the current implementation uses the full-series mean
-   and computes
-
-   .. math::
-
-      g_k = \frac{1}{N-k}\sum_{i=0}^{N-k-2}
-          (x_i-\bar x)(x_{i+k}-\bar x),\qquad \rho_k=g_k/g_0.
-
-   .. warning::
-
-      The last valid pair at :math:`i=N-k-1` is omitted at every lag,
-      including lag zero. This affects short records especially.
-
 .. autofunction:: est_lag_w_acf
 
    Return a list of the first indices where the signed autocorrelation
    falls strictly below the Bartlett threshold. A result of zero also
-   occurs when there is no crossing. The built-in plot passes
-   ``use_line_collection`` to ``stem``. If Matplotlib rejects this keyword,
-   set ``plot=False`` and plot the array from :func:`acf` directly.
+   occurs when there is no crossing. Use ``tau_max=N`` to include the
+   final lag, which has only one pair. For an undefined constant column
+   the estimator also returns zero.
 
 .. autofunction:: bartlett
 
