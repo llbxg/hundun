@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from hundun.equations import Lorenz
-from hundun.systems._solver import RK4, Runge2
+from hundun.systems._solver import RK4, Runge2, Solver, rk_step
 
 
 class TestIntegerInitialState(unittest.TestCase):
@@ -26,3 +26,55 @@ class TestIntegerInitialState(unittest.TestCase):
                 model.solve(*model.internal_state, solver=method)
                 reference.solve(*reference.internal_state, solver=method)
                 np.testing.assert_array_equal(model.u_seq, reference.u_seq)
+
+
+class TestRungeKuttaStages(unittest.TestCase):
+    def test_convergence_for_time_dependent_equation(self):
+        # u' = u + t, u(0) = 1 has solution 2 exp(t) - t - 1.
+        for method, order in [(RK4, 4), (Runge2, 2)]:
+            with self.subTest(method=method):
+                errors = []
+                for n in (20, 40):
+                    solver = method(lambda t, u: u + t, h=1 / n)
+                    u = np.array([1.0])
+                    for i in range(n):
+                        u = solver(i / n, u)
+                    errors.append(abs(u[0] - (2 * np.e - 2)))
+                self.assertAlmostEqual(np.log2(errors[0] / errors[1]),
+                                       order, delta=0.05)
+
+    def test_custom_table_with_multiple_nonzero_coefficients(self):
+        class Kutta3(Solver):
+            A = np.array([[0, 0, 0], [0.5, 0, 0], [-1, 2, 0]])
+            B = np.array([1, 4, 1]) / 6
+            n_stages = 3
+
+        times = []
+
+        def rhs(t, u, scale):
+            times.append(t)
+            return scale * u
+
+        solver = Kutta3(rhs, h=0.25, scale=2)
+        result = solver(1, np.ones(1))
+        self.assertEqual(times, [1, 1.125, 1.25])
+        np.testing.assert_allclose(result, [1 + 0.5 + 0.5**2 / 2 + 0.5**3 / 6])
+
+    def test_direct_step_matches_prepared_stages(self):
+        for method in (RK4, Runge2):
+            with self.subTest(method=method):
+                solver = method(Lorenz(), h=0.02)
+                u = np.array([1., 2., 3.])
+                K = np.full((method.n_stages, 3), np.nan)
+                result = rk_step(solver.f, 0, u, method.A, method.B, K, 0.02)
+                np.testing.assert_array_equal(result, solver(0, u))
+                self.assertTrue(np.isfinite(K).all())
+
+    def test_custom_mutable_table_uses_updated_time_offsets(self):
+        class CustomMethod(Runge2):
+            A = Runge2.A.copy()
+
+        solver = CustomMethod(lambda t, u: t, h=1)
+        np.testing.assert_allclose(solver(0, np.zeros(1)), [0.5])
+        CustomMethod.A[1, 0] = 1.0
+        np.testing.assert_allclose(solver(0, np.zeros(1)), [1.0])

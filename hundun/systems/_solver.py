@@ -3,11 +3,34 @@ from functools import partial as _partial
 import numpy as _np
 
 
+def _prepare_stages(A):
+    """Collect the coefficients and time offset for each explicit stage."""
+    stages = []
+    for s, row in enumerate(A[1:], start=1):
+        coefficients = row[:s]
+        stages.append((s, coefficients, sum(coefficients)))
+    return tuple(stages)
+
+
 class Solver(object):
+    """Explicit Runge-Kutta solver.
+
+    Define A, B and n_stages on the subclass. Read-only coefficient
+    matrices allow stage preparation at class definition time. Mutable
+    tables are evaluated on each call so changes take effect immediately.
+    """
 
     A = NotImplemented
     B = NotImplemented
     n_stages = NotImplemented
+
+    _prepared_A = None
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        if isinstance(cls.A, _np.ndarray) and not cls.A.flags.writeable:
+            cls._prepared_A = cls.A
+            cls._stages = _prepare_stages(cls.A)
 
     def __init__(self, f, *, h=0.01, **params):
         self.f, self.h = f, h
@@ -16,10 +39,14 @@ class Solver(object):
     def __call__(self, t, u, **params):
         params = params or self.params
         # Preserve fractional derivatives from the first Runge-Kutta stage.
-        if _np.issubdtype(u.dtype, _np.integer):
+        if u.dtype.kind in "iu":
             u = u.astype(_np.float64)
-        K = _np.zeros((self.n_stages, u.shape[0]), dtype=u.dtype)
-        return rk_step(self.f, t, u, self.A, self.B, K, self.h, **params)
+        if self.A is not self._prepared_A or self.A.flags.writeable:
+            K = _np.zeros((self.n_stages, u.shape[0]), dtype=u.dtype)
+            return rk_step(self.f, t, u, self.A, self.B, K, self.h, **params)
+        # Each stage reads only rows already written by earlier stages.
+        K = _np.empty((self.n_stages, u.shape[0]), dtype=u.dtype)
+        return _step(self.f, t, u, self._stages, self.B, K, self.h, params)
 
     def __repr__(self):
         v = vars(self)
@@ -34,6 +61,7 @@ class RK4(Solver):
         [0, 1/2, 0, 0],
         [0, 0, 1, 0]
     ])
+    A.setflags(write=False)
     B = _np.array([1/6, 2/6, 2/6, 1/6])
     n_stages = 4
 
@@ -43,16 +71,21 @@ class Runge2(Solver):
         [0, 0],
         [1/2, 0]
     ])
+    A.setflags(write=False)
     B = _np.array([0, 1])
     n_stages = 2
 
 
 def rk_step(f, t, u, A, B, K, h, **params):
-    func = _partial(f, **params)
+    """Evaluate one step with an explicitly supplied coefficient table."""
+    return _step(f, t, u, _prepare_stages(A), B, K, h, params)
+
+
+def _step(f, t, u, stages, B, K, h, params):
+    func = _partial(f, **params) if params else f
     K[0] = func(t, u)
-    for s, a in enumerate(A[1:], start=1):
-        c = sum(a[:s])
-        K[s] = func(t + c*h, u + h*_np.dot(a[:s], (K[:s])))
+    for s, a, c in stages:
+        K[s] = func(t + c * h, u + h * _np.dot(a, K[:s]))
     return u + h*_np.dot(K.T, B)
 
 
