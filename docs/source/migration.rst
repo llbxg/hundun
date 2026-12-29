@@ -93,6 +93,18 @@ Updating older examples
      - :func:`~hundun.exploration.calc_dimension_correlation` returns a
        scalar and uses different scaling and window selection.
 
+Wayland prediction horizon
+--------------------------
+
+The earlier formula used :math:`x(t+\tau T)-x(t)`. Both the original
+Python implementation and :func:`~hundun.exploration.est_dimension_w_wayland`
+measure ``tau`` directly in rows of the input series. Keep the same
+arguments to retain the prediction horizon of an existing script.
+
+For example, with ``T=2`` and ``tau=3``, an existing script looks three
+rows ahead. To reproduce the earlier formula, pass ``tau=3 * T`` for
+a six-row horizon. The two conventions agree when ``T=1``.
+
 State and trajectory shapes
 ----------------------------
 
