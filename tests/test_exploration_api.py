@@ -10,6 +10,30 @@ from hundun.exploration._selection import _first_match
 
 
 class TestExplorationAPI(unittest.TestCase):
+    def test_grouped_estimators_preserve_existing_calls(self):
+        from hundun.exploration import delay, dimension, fractal
+
+        for module in (delay, dimension, fractal):
+            self.assertFalse(hasattr(hd, module.__name__.split('.')[-1]))
+        for grouped, original in (
+            (delay.acf, ex.est_lag_w_acf),
+            (delay.mi, ex.est_lag_w_mi),
+            (dimension.fnn, ex.est_dimension_w_fnn),
+            (dimension.afn, ex.est_dimension_w_afn),
+            (dimension.wayland, ex.est_dimension_w_wayland),
+            (fractal.capacity, ex.calc_dimension_capacity),
+            (fractal.information, ex.calc_dimension_information),
+            (fractal.correlation, ex.calc_dimension_correlation),
+        ):
+            self.assertIs(grouped, original)
+
+    def test_delay_estimates_are_distinct_from_scans(self):
+        x = [0, 1, 0, 1, 1, 0]
+        self.assertEqual(ex.acf(x, tau=3).shape, (3, 1))
+        self.assertEqual(ex.delay.acf(x, tau_max=3, plot=False), [1])
+        self.assertEqual(ex.mutual_info(x, tau=3).shape, (3, 1))
+        self.assertEqual(ex.delay.mi(x, tau_max=3, plot=False), [2])
+
     def test_retired_names_are_not_exported(self):
         retired = ('fnn', 'afn', 'wayland', 'calc_correlation_dimention_w_gp',
                    'get_bottom', 'get_minidx_below_seq')

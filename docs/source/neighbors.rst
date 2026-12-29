@@ -22,10 +22,10 @@ by default and accept ``dtype=np.float32`` for single precision.
    _, trajectory = model.solve_n_times(600)
    x = trajectory[:, 0]
    options = dict(T=1, D_max=8, plot=False)
-   d_fnn, percentages = ex.est_dimension_w_fnn(x, **options)
-   d_afn, (e1, e2) = ex.est_dimension_w_afn(x, **options)
+   d_fnn, percentages = ex.dimension.fnn(x, **options)
+   d_afn, (e1, e2) = ex.dimension.afn(x, **options)
    random.seed(7)
-   d_wayland, errors = ex.est_dimension_w_wayland(x, Q=3, M=20, **options)
+   d_wayland, errors = ex.dimension.wayland(x, Q=3, M=20, **options)
 
 In this example FNN selects 1, both AFN criteria select 2, and the
 Wayland scan selects 4 in the tested environment. The estimators use

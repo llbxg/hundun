@@ -38,6 +38,56 @@ The last 12 observations can only appear in the second column.
    dimensions
    recurrence
 
+Choosing an estimator
+---------------------
+
+Use ``ex.acf`` and ``ex.mutual_info`` to inspect curves, and
+``ex.delay`` to select a delay in samples for each column.
+
+>>> import hundun.exploration as ex
+>>> x = [0, 1, 0, 1, 1, 0]
+>>> ex.acf(x, tau=3).shape
+(3, 1)
+>>> ex.delay.acf(x, tau_max=3, plot=False)
+[1]
+>>> ex.delay.mi(x, tau_max=3, plot=False)
+[2]
+
+The short names below share the arguments and return values of the
+linked functions. You can also import the modules directly with
+``from hundun.exploration import delay, dimension, fractal``.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Grouped name
+     - Function reference
+     - Estimate
+   * - ``ex.delay.acf``
+     - :func:`est_lag_w_acf`
+     - Bartlett crossing
+   * - ``ex.delay.mi``
+     - :func:`est_lag_w_mi`
+     - First mutual information minimum
+   * - ``ex.dimension.fnn``
+     - :func:`est_dimension_w_fnn`
+     - Embedding dimension from false neighbors
+   * - ``ex.dimension.afn``
+     - :func:`est_dimension_w_afn`
+     - Two embedding dimensions from distance ratios
+   * - ``ex.dimension.wayland``
+     - :func:`est_dimension_w_wayland`
+     - Embedding dimension minimizing translation error
+   * - ``ex.fractal.capacity``
+     - :func:`calc_dimension_capacity`
+     - Capacity dimension
+   * - ``ex.fractal.information``
+     - :func:`calc_dimension_information`
+     - Information dimension
+   * - ``ex.fractal.correlation``
+     - :func:`calc_dimension_correlation`
+     - Correlation dimension
+
 Input precision and shape
 -------------------------
 

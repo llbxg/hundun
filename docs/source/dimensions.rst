@@ -15,9 +15,9 @@ estimates over several scale ranges before interpreting a dimension.
    X = Henon.get_u_seq(1000, u0=[0, 0], T_0=500)
    scan = dict(base=4, depsilon=0.05, loop=50, batch_ave=8,
                min_correlation=0.99, plot=False)
-   d0 = ex.calc_dimension_capacity(X, **scan)
-   d1 = ex.calc_dimension_information(X, **scan)
-   d2 = ex.calc_dimension_correlation(X, **scan)
+   d0 = ex.fractal.capacity(X, **scan)
+   d1 = ex.fractal.information(X, **scan)
+   d2 = ex.fractal.correlation(X, **scan)
 
 For this sample the estimates are approximately 1.36, 1.27 and 1.18.
 They illustrate the effect of weighting occupied boxes and close pairs.

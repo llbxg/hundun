@@ -1,3 +1,5 @@
+"""Estimate capacity, information and correlation dimensions of a point set."""
+
 from typing import NamedTuple as _NamedTuple
 
 import numpy as _np
@@ -6,6 +8,9 @@ from .._validation import as_integer, as_timeseries
 from ..utils import Drawing as _Drawing
 from ._measures import _box_counts, correlation_integrals
 from ._scaling import _scaling_fit
+
+
+__all__ = ['capacity', 'information', 'correlation']
 
 
 class _DimensionResult(_NamedTuple):
@@ -79,28 +84,28 @@ def _estimate(u_seq, q, depsilon, base, loop, min_correlation, scale_down,
     return float(dimension)
 
 
-def calc_dimension_capacity(u_seq, depsilon=0.02, base=7, loop=250,
-                            min_correlation=0.999, scale_down=True,
-                            batch_ave=10, plot=True, path_save_plot=None,
-                            *, dtype=_np.float64):
+def capacity(u_seq, depsilon=0.02, base=7, loop=250,
+             min_correlation=0.999, scale_down=True,
+             batch_ave=10, plot=True, path_save_plot=None,
+             *, dtype=_np.float64):
     """Estimate capacity dimension from occupied boxes."""
     return _estimate(u_seq, 0, depsilon, base, loop, min_correlation,
                      scale_down, batch_ave, plot, path_save_plot, dtype)
 
 
-def calc_dimension_information(u_seq, depsilon=0.02, base=7, loop=250,
-                               min_correlation=0.999, scale_down=True,
-                               batch_ave=10, plot=True, path_save_plot=None,
-                               *, dtype=_np.float64):
+def information(u_seq, depsilon=0.02, base=7, loop=250,
+                min_correlation=0.999, scale_down=True,
+                batch_ave=10, plot=True, path_save_plot=None,
+                *, dtype=_np.float64):
     """Estimate information dimension from box probabilities."""
     return _estimate(u_seq, 1, depsilon, base, loop, min_correlation,
                      scale_down, batch_ave, plot, path_save_plot, dtype)
 
 
-def calc_dimension_correlation(u_seq, depsilon=0.02, base=7, loop=250,
-                               min_correlation=0.999, scale_down=True,
-                               batch_ave=10, plot=True, path_save_plot=None,
-                               *, dtype=_np.float64):
+def correlation(u_seq, depsilon=0.02, base=7, loop=250,
+                min_correlation=0.999, scale_down=True,
+                batch_ave=10, plot=True, path_save_plot=None,
+                *, dtype=_np.float64):
     """Estimate correlation dimension from close point pairs."""
     return _estimate(u_seq, 2, depsilon, base, loop, min_correlation,
                      scale_down, batch_ave, plot, path_save_plot, dtype)
