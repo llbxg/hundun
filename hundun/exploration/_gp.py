@@ -27,10 +27,7 @@ def _calc_cr(e_seq, base_r, h_r, loop):
 def calc_correlation_dimention_w_gp(e_seq,
                                     base=8, h_r=0.05, loop=200, batch_ave=10,
                                     normalize=True):
-    """
-    bは相関係数を計算するためのバッチサイズです。
-    プロットの直線部分が相関係数0.999以上の場合の最大の勾配をD_2としている。
-    """
+    """Estimate a slope from the legacy Grassberger-Procaccia scan."""
     msg = 'It will not be available after version 0.2. ' \
           'Use `calc_dimension_correlation` instead.'
     _warnings.warn(msg)

@@ -14,6 +14,7 @@ def _dist(seq):
 
 
 def fnn(u_seq, threshold_R=10, threshold_A=2, T=50, D_max=10):
+    """Legacy interface for false nearest neighbors."""
     msg = 'It will not be available after version 0.2. ' \
           'Use `est_dimension_w_fnn` instead.'
     _warnings.warn(msg)
@@ -25,7 +26,7 @@ def fnn(u_seq, threshold_R=10, threshold_A=2, T=50, D_max=10):
 def est_dimension_w_fnn(u_seq, T, D_max=10,
                         threshold_R=10, threshold_A=2, threshold_percent=1,
                         plot=True, path_save_plot=None):
-
+    """Estimate embedding dimension from false neighbor percentages."""
     R_A = _np.std(u_seq)
 
     e_seq_list = [_embedding(u_seq, T, j) for j in range(1, D_max+2)]

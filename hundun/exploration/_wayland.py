@@ -11,6 +11,7 @@ from ..utils import Drawing as _Drawing
 
 
 def wayland(u_seq, K=4, tau=5, Q=10, M=51, D_max=10, reshapemode=True):
+    """Legacy interface for the translation error curve."""
     _, median_e_trans_ave = est_dimension_w_wayland(
         u_seq=u_seq, T=1, D_max=D_max,
         tau=tau, K=K, Q=Q, M=51, reshape=reshapemode,
@@ -22,6 +23,7 @@ def est_dimension_w_wayland(u_seq, T, D_max=10,
                             tau=5, K=4, Q=10, M=51,
                             reshape=True,
                             plot=True, path_save_plot=None):
+    """Find the embedding dimension with least translation error."""
     if reshape:
         u_seq = _reshape(u_seq)
 

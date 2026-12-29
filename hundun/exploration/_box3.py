@@ -261,7 +261,7 @@ def _correlation_integrals(r, distance, N):
 def calc_dimension_capacity(u_seq, depsilon=0.02, base=7, loop=250,
                             min_correlation=0.999, scale_down=True,
                             batch_ave=10,  plot=True, path_save_plot=None):
-
+    """Estimate capacity dimension from occupied boxes."""
     capacity = Capacity(
         u_seq, scale_down=scale_down,
         depsilon=depsilon, base=base, loop=loop,
@@ -274,7 +274,7 @@ def calc_dimension_capacity(u_seq, depsilon=0.02, base=7, loop=250,
 def calc_dimension_information(u_seq, depsilon=0.02, base=7, loop=250,
                                min_correlation=0.999, scale_down=True,
                                batch_ave=10,  plot=True, path_save_plot=None):
-
+    """Estimate information dimension from box probabilities."""
     infomation = Information(
         u_seq, scale_down=scale_down,
         depsilon=depsilon, base=base, loop=loop,
@@ -287,7 +287,7 @@ def calc_dimension_information(u_seq, depsilon=0.02, base=7, loop=250,
 def calc_dimension_correlation(u_seq, depsilon=0.02, base=7, loop=250,
                                min_correlation=0.999, scale_down=True,
                                batch_ave=10,  plot=True, path_save_plot=None):
-
+    """Estimate correlation dimension from close point pairs."""
     correlation = Correlation(
         u_seq, scale_down=scale_down,
         depsilon=depsilon, base=base, loop=loop,

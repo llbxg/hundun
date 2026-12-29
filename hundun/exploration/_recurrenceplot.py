@@ -7,6 +7,7 @@ from ..utils._draw import Drawing as _Drawing
 
 
 def simple_threshold(ds, theta=0.5):
+    """Map relative distances to near and far pixel values."""
     if (d_max := _np.max(ds)) != 0:
         pv = (ds/d_max > theta)*255
         return pv
@@ -14,6 +15,7 @@ def simple_threshold(ds, theta=0.5):
 
 
 def calc_recurrence_plot(u_seq, rule=simple_threshold, *params, **kargs):
+    """Build a square recurrence image from a point sequence."""
     size = len(u_seq)
     rp = _np.zeros((size, size))
 
@@ -29,6 +31,7 @@ def calc_recurrence_plot(u_seq, rule=simple_threshold, *params, **kargs):
 def show_recurrence_plot(u_seq, rule=simple_threshold, cmap=False,
                          path_save_plot=None,
                          *params, **kargs):
+    """Show a recurrence image and return its pixel values."""
     rp = calc_recurrence_plot(u_seq, rule, *params, **kargs)
 
     d = _Drawing()

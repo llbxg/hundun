@@ -25,6 +25,7 @@ def _autocorrelation_function(dim, u_seq, u_bar, tau, N):
 
 
 def acf(u_seq, tau):
+    """Compute normalized autocovariances for each signal."""
     u_seq = _reshape(u_seq)
 
     N, dim = u_seq.shape
@@ -39,7 +40,7 @@ def acf(u_seq, tau):
 
 def est_lag_w_acf(u_seq, tau_max, alpha=0.95,
                   plot=True, path_save_plot=None):
-
+    """Estimate delays using a Bartlett threshold."""
     rho_seq = acf(u_seq, tau_max)
     var_seq = _bartlett(rho_seq, alpha)
     idx_list = _get_minidx_below_seq(rho_seq, var_seq)

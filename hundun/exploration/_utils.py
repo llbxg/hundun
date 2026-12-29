@@ -26,6 +26,7 @@ def embedding_seq_1dim(u_seq, T, D):
 
 
 def embedding(u_seq, T, D):
+    """Build forward delay vectors from a NumPy time series."""
     dim, length = u_seq.ndim, len(u_seq)
     if len(u_seq.shape) == 1:
         u_seq = u_seq.reshape(length, dim)
@@ -39,6 +40,7 @@ def embedding(u_seq, T, D):
 
 
 def get_bottom(seq, threshold=float('inf')):
+    """Find the first qualifying local minimum in each column."""
     _, dim = seq.shape
 
     lags = []
@@ -54,6 +56,7 @@ def get_bottom(seq, threshold=float('inf')):
 
 
 def bartlett(seq, alpha=0.95):
+    """Compute a lag-dependent threshold for each correlation column."""
     _, dim = seq.shape
     N = len(seq)
     var = [_np.ones(dim)/N,
@@ -63,5 +66,6 @@ def bartlett(seq, alpha=0.95):
 
 
 def get_minidx_below_seq(rho_seq, var_seq):
+    """Return first crossing indices for aligned threshold arrays."""
     _, dim = rho_seq.shape
     return [(rho_seq[:, i] < var_seq[:, i]).argmax() for i in range(dim)]

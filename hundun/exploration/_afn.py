@@ -14,6 +14,7 @@ def _dist(seq):
 
 
 def afn(u_seq, T=1, D_max=10):
+    """Legacy interface for averaged false neighbors."""
     msg = 'It will not be available after version 0.2. ' \
           'Use `est_dimension_w_afn` instead.'
     _warnings.warn(msg)
@@ -23,7 +24,7 @@ def afn(u_seq, T=1, D_max=10):
 def est_dimension_w_afn(u_seq, T, D_max=10,
                         threshold_E1=0.9, threshold_E2=1,
                         plot=True, path_save_plot=None):
-
+    """Estimate embedding dimensions from two distance ratios."""
     R_A = _np.std(u_seq)
 
     e_seq_list = [_embedding(u_seq, T, j) for j in range(1, D_max+3)]
