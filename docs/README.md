@@ -32,3 +32,24 @@ Review the 22 PNGs and one GIF under `docs/build/gallery/`. To publish
 the reviewed files locally, copy them to `docs/source/gallery/` and
 rebuild the HTML. The README reuses six of those files. The four
 separate Matplotlib directives are rebuilt by Sphinx.
+
+## Publish with GitHub Pages
+
+In [Settings → Pages](https://github.com/llbxg/hundun/settings/pages),
+select **GitHub Actions** as the source. The
+[Documentation workflow](../.github/workflows/pages.yaml) runs on relevant
+pushes to `main` or a manual run on `main`. It runs the doctests, builds
+the HTML with warnings treated as errors and uploads only `docs/build/pages/`.
+The deploy job uses the `github-pages` environment. It does not publish
+a Python package.
+
+After the first deployment, check the site URL in the workflow summary.
+Open the gallery, download an example and check the migration guide.
+Once the site is live, point the README documentation badge to it.
+Keep the wiki available until those links work. For the default project
+URL, the wiki home page can use the following notice.
+
+> The [hundun documentation](https://llbxg.github.io/hundun/) has moved.
+> See the [migration guide](https://llbxg.github.io/hundun/migration.html)
+> for API changes and the [gallery](https://llbxg.github.io/hundun/gallery.html)
+> for runnable examples.
