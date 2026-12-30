@@ -4,13 +4,18 @@
 
 | Event | Checks | PyPI upload |
 | --- | --- | --- |
-| Branch push, pull request or manual CI run | CI | No |
+| Branch push or manual CI run | CI | No |
+| Pull request | CI and Benchmark | No |
+| Manual Benchmark run | Benchmark | No |
 | Tag push alone, draft release or prerelease | No release run | No |
-| Published stable GitHub Release in `llbxg/hundun` | CI on the tagged revision | After all checks and environment approvals |
+| Published stable GitHub Release in `llbxg/hundun` | CI and Benchmark on the tagged revision | After CI and environment approvals |
 
 [CI](../.github/workflows/ci.yaml) tests Python 3.12–3.15 on Linux,
 macOS and Windows. Linux also runs lint, coverage, Sphinx, doctests,
 distribution checks and tests against the installed wheel.
+
+[Benchmark](../benchmarks/README.md) reports timing, memory and numerical
+differences separately. Publishing does not wait for this workflow.
 
 [Release](../.github/workflows/release.yaml) calls the same CI workflow.
 Only release runs upload the tested distributions as a workflow artifact.

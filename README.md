@@ -58,6 +58,9 @@ For documentation builds, add the `docs` group as described in the
 [documentation guide](https://github.com/llbxg/hundun/blob/main/docs/README.md).
 See the [release guide](https://github.com/llbxg/hundun/blob/main/docs/releasing.md) for CI checks and PyPI publishing.
 
+See the [benchmark guide](https://github.com/llbxg/hundun/blob/main/benchmarks/README.md)
+to compare performance and numerical results with 0.1.39 locally or in GitHub Actions.
+
 ### Coverage
 
 Run `uv run --locked python scripts/coverage_report.py` to measure line

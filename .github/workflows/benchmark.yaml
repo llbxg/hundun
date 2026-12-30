@@ -1,0 +1,44 @@
+name: Benchmark
+
+on:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  compare:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.14.0'
+          python-version: '3.12'
+      - name: Compare 0.1.39 and the checked-out commit
+        run: |
+          uv run --locked --no-dev python benchmarks/compare.py
+          uv run --locked --no-dev python benchmarks/paired.py
+      - name: Summarize timings, peak memory and output differences
+        run: uv run --locked --no-dev python benchmarks/summary.py >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-results
+          path: |
+            build/comparison.json
+            build/paired.json
+          retention-days: 30
+          if-no-files-found: error
