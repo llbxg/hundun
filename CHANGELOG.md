@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 — 2026-12-30
 
 This release changes public APIs and numerical results compared with 0.1.39.
 See the [migration guide](docs/source/migration.rst) for replacement calls,
@@ -48,3 +48,11 @@ return values and conventions used in the former wiki.
   local scaling fits. Correlation integrals process distances in blocks.
 - Use the bundled Matplotlib style, animated 3D trajectories and the
   [Sphinx examples and gallery](docs/source/gallery.rst).
+
+### Performance
+
+On the [benchmark inputs](benchmarks/README.md), embedding and neighbor
+searches ran faster and used less memory. At 3,000 points, FNN peak
+process memory fell from 404 to 131 MiB. Some workloads took longer,
+including recorded discrete maps, capacity and information dimensions,
+and Lyapunov estimation. Numerical conventions changed for several scans.
