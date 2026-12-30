@@ -3,12 +3,13 @@ Worked examples and gallery
 
 Download any script below and run it with Python in the environment
 used for :doc:`installation <migration>`. Each script generates its own
-input and opens Matplotlib figures. To keep the examples small, the
-record lengths and parameter grids differ from the earlier experiments.
+input and opens Matplotlib figures. To reproduce all 23 files, run
+``python docs/render_gallery.py`` from the repository root. The renderer
+writes to ``docs/build/gallery/`` and uses the :doc:`publication style <drawing>`.
 
-The figures in this gallery come from the original hundun documentation
-(revision ``9313e88``). They preserve earlier results for comparison.
-Use the current API pages for numerical conventions and known limitations.
+These runs update the examples from wiki revision ``9313e88``. Sample
+counts, parameter ranges and numerical conventions have changed.
+See :doc:`migration` before comparing estimates with historical values.
 
 Trajectories and recurrence
 ---------------------------
@@ -33,7 +34,7 @@ followed by an unsigned integer conversion.
 
 * :download:`Animated Lorenz trajectory (GIF) <gallery/trajectory_3d.gif>`
 * :download:`Binary recurrence plot (PNG) <gallery/show_recurrence_plot.png>`
-* :download:`Original custom distance rule (PNG) <gallery/show_recurrence_plot2.png>`
+* :download:`Logarithmic distance scale (PNG) <gallery/show_recurrence_plot2.png>`
 
 See :doc:`systems` for transient handling, :doc:`drawing` for animation
 and :doc:`recurrence` for the threshold convention.
@@ -90,17 +91,17 @@ computes three independent lag scans, one per coordinate.
 * :download:`Averaged false neighbor ratios <gallery/est_dimension_w_afn.png>`
 * :download:`Wayland translation errors <gallery/est_dimension_w_wayland.png>`
 
-The original dimension examples took every fifth x value from 25000
-Lorenz samples. The script takes 1000 values to limit the size of the
-pairwise distance matrices. See :doc:`exploration` and :doc:`neighbors`.
+The scans use 1,000 samples. The reconstruction figure retains the
+intermediate integration steps along each curve and scales the delay by
+five to keep the same time separation. See :doc:`exploration` and
+:doc:`neighbors` for the lag conventions and neighbor search.
 
 Scaling windows
 ---------------
 
-Follow the smaller example in :doc:`dimensions` to compare three
-estimates on a common orbit. Earlier box-counting runs used five
-million Hénon points. Avoid using a record that large for the
-correlation integral, which stores all pair distances.
+Follow the example in :doc:`dimensions` to compare three estimates
+on the same 1,000 Hénon points. The correlation integral processes
+distances in blocks. Its running time still grows quadratically.
 
 .. figure:: gallery/dimension_capacity.png
    :alt: Box counts, local slopes and correlations at different scales.
@@ -125,12 +126,19 @@ See :doc:`lyapunov` for the tangent approximation and perturbation sizes.
 .. figure:: gallery/calc_les-Logistic.png
    :alt: Estimated logistic exponent as a function of the growth parameter.
 
-   Positive and negative rates across the original logistic parameter scan.
+   Logistic exponent after 200 transient steps and 400 QR steps.
 
 * :download:`Logistic convergence at a = 4 <gallery/calc_les-Logistic0.png>`
 * :download:`Hénon spectrum at fixed parameters <gallery/calc_les-Henon0.png>`
-* :download:`Historical Hénon grid with the original axis ordering <gallery/calc_les-Henon.png>`
 * :download:`Lorenz comparison with and without a Jacobian <gallery/calc_les-Lorenz.png>`
+
+.. figure:: gallery/calc_les-Henon.png
+   :alt: Two Lyapunov exponents over the Hénon parameter plane.
+
+   The grid samples 121 values of :math:`a` from 0 to 2 and 100 values
+   of :math:`b` from 0.01 to 1. The left color scale is centered on
+   :math:`\lambda_1=0`. White areas within the scan mark missing
+   estimates where the orbit or tangent calculation overflowed.
 
 One-way signal coupling
 -----------------------
@@ -157,7 +165,6 @@ coupling law evaluated at every intermediate stage.
    Projection of the drive and response orbits.
 
 .. figure:: gallery/coupling_oneway-e.png
-   :alt: Logarithm of the component errors over integration steps.
+   :alt: Absolute component errors on a logarithmic axis over time.
 
-   The original example took the logarithm of each absolute difference.
-   The script plots positive errors on a logarithmic axis and masks zeros.
+   Positive errors are shown on a logarithmic axis. Zeros are masked.

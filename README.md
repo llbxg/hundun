@@ -36,8 +36,8 @@ covers imports and trajectory handling in older examples.
 ## Gallery
 
 See the [worked examples](docs/source/examples) for executable scripts.
-These figures show earlier runs. Numerical values depend on the starting
-state, solver and sampling interval.
+The [gallery renderer](docs/render_gallery.py) generates these figures with
+fixed initial conditions and the bundled publication style.
 
 ### [Lorenz trajectory](docs/source/drawing.rst)
 
