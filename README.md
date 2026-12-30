@@ -55,6 +55,7 @@ uv build
 
 For documentation builds, add the `docs` group as described in the
 [documentation guide](docs/README.md).
+See the [release guide](docs/releasing.md) for CI checks and PyPI publishing.
 
 ### Coverage
 
