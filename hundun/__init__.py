@@ -12,7 +12,7 @@ from .exploration import (box_counts, count_pairs, embedding, knn, lagged_pair,
 from . import lyapunov
 from .utils._draw import Drawing
 
-__version__ = "0.1.39"
+__version__ = "0.2.0"
 
 __all__ = ['__version__', 'embedding', 'knn', 'lagged_pair',
            'recurrence_matrix', 'count_pairs', 'box_counts', 'lyapunov',

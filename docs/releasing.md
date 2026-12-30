@@ -43,7 +43,7 @@ Trusted Publishing. Only this job can request an OIDC token.
 
 1. Choose an unpublished stable version such as `0.2.0`. Update
    `__version__` in `hundun/__init__.py`, run `uv lock`, and commit the
-   version and lockfile together. Review the changes and wait for CI.
+   version with any lockfile changes. Review the changes and wait for CI.
 2. Create a draft GitHub Release against the reviewed commit. Use a tag
    matching the version exactly, with three numeric components and no
    leading `v`. Check the tag target and release notes before publishing.

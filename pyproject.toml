@@ -48,3 +48,7 @@ show_missing = true
 
 [tool.coverage.html]
 directory = "build/coverage"
+
+[tool.uv]
+# Rebuild the editable package when its dynamic version changes.
+cache-keys = [{ file = "pyproject.toml" }, { file = "hundun/__init__.py" }]
