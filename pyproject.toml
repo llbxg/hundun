@@ -27,6 +27,7 @@ docs = [
     "pydata-sphinx-theme>=0.15",
 ]
 dev = [
+    "coverage>=7.18.1",
     "flake8",
     "twine",
 ]
@@ -36,3 +37,14 @@ version = {attr = "hundun.__version__"}
 
 [tool.setuptools.package-data]
 "hundun.utils" = ["*.mplstyle"]
+
+[tool.coverage.run]
+source = ["hundun"]
+data_file = "build/.coverage"
+
+[tool.coverage.report]
+precision = 1
+show_missing = true
+
+[tool.coverage.html]
+directory = "build/coverage"

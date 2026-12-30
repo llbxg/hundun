@@ -38,7 +38,7 @@ jobs:
       - run: uv run --locked --no-dev python -m unittest discover -s tests
 
   checks:
-    name: Lint and documentation
+    name: Lint, coverage and documentation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,6 +49,8 @@ jobs:
           cache-suffix: checks
       - run: uv sync --locked --group docs
       - run: uv run --no-sync flake8 hundun
+      - name: Measure unit-test coverage
+        run: uv run --no-sync python scripts/coverage_report.py
       - run: uv run --no-sync python -m sphinx -n -W -E -b html docs/source docs/build/html
       - run: uv run --no-sync python -m sphinx -n -W -E -b doctest docs/source docs/build/doctest
 
