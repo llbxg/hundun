@@ -35,7 +35,7 @@ def as_samples(x, *, dtype=np.float64):
 
 
 def as_timeseries(x, *, dtype=np.float64):
-    """Return validated samples as (time, variable), including scalar series."""
+    """Return samples as (time, variable), including scalar series."""
     samples = as_samples(x, dtype=dtype)
     if samples.ndim == 1:
         return samples[:, None]

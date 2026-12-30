@@ -4,7 +4,7 @@ Installation and migration
 Install from PyPI
 -----------------
 
-In an active virtual environment, install the
+Use Python 3.12 or later. In an active virtual environment, install the
 `published package <https://pypi.org/project/hundun/>`_.
 
 .. code-block:: bash

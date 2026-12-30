@@ -77,11 +77,13 @@ class Rossler(_Differential):
 
     def parameter(self, omega=1, a=0.15, b=0.2, c=10):
         self.dim = 3
-        self.omega, self.a, self.b, self.c = map(self.dtype.type, (omega, a, b, c))
+        self.omega, self.a, self.b, self.c = map(
+            self.dtype.type, (omega, a, b, c))
 
     def equation(self, t, u):
         x, y, z = u
-        return -self.omega*y - z, self.omega*x + self.a*y, self.b + z*(x - self.c)
+        return (-self.omega*y - z, self.omega*x + self.a*y,
+                self.b + z*(x - self.c))
 
     def jacobian(self):
         x, _, z = self.u

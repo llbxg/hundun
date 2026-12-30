@@ -7,7 +7,7 @@ nonlinear time series, and study synchronization.
 
 ## Installation
 
-Install hundun from [PyPI](https://pypi.org/project/hundun/).
+hundun requires Python 3.12 or later. Install it from [PyPI](https://pypi.org/project/hundun/).
 
 ```sh
 pip install hundun

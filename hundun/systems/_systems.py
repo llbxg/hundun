@@ -201,7 +201,7 @@ class DynamicalSystems(_ABC):
             Initial time. If omitted, reset time to zero after the transient.
             An explicit zero keeps the elapsed time.
         u0 : array_like, optional
-            Starting state. Defaults to a random draw from :meth:`make_initial`.
+            Starting state. Defaults to a draw from :meth:`make_initial`.
         h : float, optional
             Step size for the transient and subsequent steps.
         T_0 : int, default=5000

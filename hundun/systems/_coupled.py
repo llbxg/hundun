@@ -71,7 +71,8 @@ class _CoupledFlow(Differential):
                           for model, state in zip(self.models, states)])
         terms = self._numeric_array(self.coupling(t, states, self.adjacency))
         if terms.shape != states.shape:
-            raise ValueError(f"Expected coupling shape {states.shape}, got {terms.shape}")
+            raise ValueError(
+                f"Expected coupling shape {states.shape}, got {terms.shape}")
         return (local + terms).ravel()
 
 
@@ -117,8 +118,10 @@ class CoupledSystem:
         if weights.dtype.kind not in "biuf":
             raise TypeError("adjacency must be real")
         weights = weights.astype(first.dtype)
-        if weights.shape != (len(models), len(models)) or not np.isfinite(weights).all():
-            raise ValueError("Expected a finite square adjacency matrix matching the models")
+        if (weights.shape != (len(models), len(models))
+                or not np.isfinite(weights).all()):
+            raise ValueError("Expected a finite square adjacency matrix "
+                             "matching the models")
         self._shape = (len(models), first.dim)
         self._flow = _CoupledFlow(
             t=first.t, u=np.concatenate([m.u for m in models]),
@@ -164,5 +167,6 @@ class CoupledSystem:
             Entry ``states[n, i, q]`` is component q of oscillator i
             at ``times[n]``.
         """
-        times, states = self._flow.solve_n_times(n, record_trajectory=record_trajectory)
+        times, states = self._flow.solve_n_times(
+            n, record_trajectory=record_trajectory)
         return times, states.reshape(-1, *self._shape)

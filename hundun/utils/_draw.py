@@ -199,7 +199,8 @@ class Drawing(object):
             projections = []
             if shadow:
                 for axis, plane in enumerate((low[0], high[1], low[2])):
-                    line, = ax.plot([], [], [], color=_rcParams['axes.edgecolor'],
+                    line, = ax.plot([], [], [],
+                                    color=_rcParams['axes.edgecolor'],
                                     alpha=0.22, lw=_rcParams['grid.linewidth'])
                     projections.append((line, axis, plane))
 

@@ -9,7 +9,7 @@ readme = "README.md"
 license = {file = "LICENSE.txt"}
 authors = [{name = "kosh", email = "llllbxg@gmail.com"}]
 urls = {repository = "http://github.com/llbxg/hundun"}
-requires-python = ">=3.8"
+requires-python = ">=3.12"
 dependencies = [
     "scipy",
     "matplotlib",
