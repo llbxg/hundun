@@ -23,9 +23,9 @@ Lags count rows. Multiply by the sampling interval to obtain elapsed time.
    E = ex.embedding(x, T=12, D=2)
 
    fig, axes = plt.subplots(1, 2, figsize=(8, 3), layout="constrained")
-   axes[0].plot(t, x, lw=1, color="#146c76")
+   axes[0].plot(t, x, lw=1)
    axes[0].set(xlabel="Time", ylabel="x", title="Observed signal")
-   axes[1].plot(E[:, 0], E[:, 1], lw=0.8, color="#914529")
+   axes[1].plot(E[:, 0], E[:, 1], lw=0.8)
    axes[1].set(xlabel="x(t)", ylabel="x(t + 0.12)", title="Delay coordinates")
 
 The right panel uses the same signal twice, separated by 12 samples.
@@ -56,7 +56,8 @@ Use ``ex.acf`` and ``ex.mutual_info`` to inspect curves, and
 Import the modules directly with
 ``from hundun.exploration import delay, dimension, fractal``.
 All eight estimators return their results without drawing by default.
-Pass ``plot=True`` to display the diagnostic curves.
+Pass ``plot=True`` to display the diagnostic curves. See :doc:`drawing`
+for a shared style or a custom journal preset.
 
 .. list-table::
    :header-rows: 1

@@ -23,8 +23,8 @@ longer trajectories. For a flow also check sensitivity to the step size.
 
    result = lyapunov.qr(Henon(u=[0, 0]), N=3000)
    fig, ax = plt.subplots(figsize=(7, 3), layout="constrained")
-   for values, color, label in zip(result.history.T, ["#146c76", "#914529"], ["1", "2"]):
-       ax.plot(result.times, values, color=color, label=label)
+   for label, values in enumerate(result.history.T, 1):
+       ax.plot(result.times, values, label=label)
    ax.axhline(0, color="0.5", lw=0.8)
    ax.set(xscale="log", xlabel="QR updates", ylabel="Rate per iteration")
    ax.legend(title="Direction", ncols=2)

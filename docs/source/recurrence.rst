@@ -75,7 +75,7 @@ Recurrence images
    for ax, X, title in zip(axes, [circle, orbit], ["Periodic orbit", "Hénon map"]):
        pixels = recurrence.image(X, theta=0.1)
        ax.imshow(pixels, origin="lower", cmap="gray", interpolation="nearest")
-       ax.set(title=title, xlabel="Sample i", ylabel="Sample j")
+       ax.set(title=title, xlabel="Sample $j$", ylabel="Sample $i$")
 
 The periodic orbit repeats every 40 samples, so its dark bands occur
 at that spacing. For the Hénon orbit the returns are irregular. Each

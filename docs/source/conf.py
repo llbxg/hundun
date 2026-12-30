@@ -2,6 +2,8 @@
 
 from importlib.metadata import version as _version
 
+from hundun.utils import config_drawing
+
 project = "hundun"
 release = _version("hundun")
 extensions = [
@@ -16,6 +18,7 @@ html_theme = "pydata_sphinx_theme"
 html_title = project
 html_theme_options = {"github_url": "https://github.com/llbxg/hundun"}
 
+plot_rcparams = config_drawing.copy()
 plot_formats = [("png", 120)]
 plot_html_show_formats = False
 plot_html_show_source_link = False
