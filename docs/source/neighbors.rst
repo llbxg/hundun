@@ -7,7 +7,10 @@ Compare estimates on the same scalar record. Use a nonconstant real
 series ``u_seq`` of shape ``(N,)`` or ``(N, 1)`` and a positive delay ``T``.
 Each scan tests dimensions 1 through ``D_max``. The first item returned
 is the selected dimension or dimensions. The second contains the curves.
-Inspect the curves before choosing a reconstruction. FNN and AFN
+Results are named tuples available as ``ex.dimension.FNNResult``,
+``ex.dimension.AFNResult`` and ``ex.dimension.WaylandResult`` when you
+import ``hundun.exploration as ex``. Inspect the curves before choosing a
+reconstruction. FNN and AFN
 require a single variable. All three estimators use float64 samples
 by default and accept ``dtype=np.float32`` for single precision.
 

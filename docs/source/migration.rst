@@ -110,6 +110,10 @@ before passing the rule to ``image`` or ``show``.
    * - ``settle_on_attractor(..., notsave=True)``
      - Use ``record_trajectory=False`` to discard the transient.
        This also clears earlier recordings.
+   * - ``make_inital()``
+     - Use :meth:`~hundun.systems.DynamicalSystems.make_initial`. Models
+       overriding the old spelling still supply the initial state when
+       ``u0`` is omitted during transient removal.
    * - ``reset_u_seq()``
      - :meth:`~hundun.systems.DynamicalSystems.clear_trajectory` clears
        times and states while keeping the current point.

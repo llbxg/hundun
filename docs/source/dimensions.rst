@@ -56,6 +56,8 @@ share these options.
 Local linear fits
 -----------------
 
+.. autoclass:: ScalingFit
+
 .. autofunction:: scaling_fit
 
    For a power law :math:`C(r)=A r^D`, use :math:`x=\ln r` and

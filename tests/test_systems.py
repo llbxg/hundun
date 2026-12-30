@@ -283,3 +283,27 @@ class TestStateVector(unittest.TestCase):
         self.assertEqual(model.t, 3)
         np.testing.assert_array_equal(model.u, [0.25])
         self.assertEqual(len(model.t_seq), 0)
+
+
+class TestInitialState(unittest.TestCase):
+    def test_initial_state_hooks(self):
+        class Legacy(Logistic):
+            def make_inital(self):
+                return [0.25]
+
+        class Current(Logistic):
+            def make_initial(self):
+                return [0.75]
+
+        for model, expected in [(Legacy(), 0.25), (Current(), 0.75)]:
+            state = model.settle_on_attractor(T_0=0)
+            np.testing.assert_array_equal(state.u, [expected])
+            explicit = model.settle_on_attractor(T_0=0, u0=0.5)
+            np.testing.assert_array_equal(explicit.u, [0.5])
+
+    def test_default_initializer_preserves_precision(self):
+        model = Lorenz(dtype=np.float32)
+        initial = model.make_initial()
+        self.assertEqual(initial.shape, (3,))
+        self.assertEqual(initial.dtype, np.float32)
+        self.assertTrue(np.all((initial >= 0) & (initial < 1)))

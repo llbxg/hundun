@@ -64,22 +64,31 @@ for a shared style or a custom journal preset.
 
    * - Function
      - Estimate
+     - Return value
    * - :func:`ex.delay.acf <hundun.exploration.delay.acf>`
      - Bartlett crossing
+     - List of lags or ``None`` per column
    * - :func:`ex.delay.mi <hundun.exploration.delay.mi>`
      - First mutual information minimum
+     - List of lags or ``None`` per column
    * - :func:`ex.dimension.fnn <hundun.exploration.dimension.fnn>`
      - Embedding dimension from false neighbors
+     - ``FNNResult(dimension, percentages)``
    * - :func:`ex.dimension.afn <hundun.exploration.dimension.afn>`
      - Two embedding dimensions from distance ratios
+     - ``AFNResult(dimensions, ratios)``
    * - :func:`ex.dimension.wayland <hundun.exploration.dimension.wayland>`
      - Embedding dimension minimizing translation error
+     - ``WaylandResult(dimension, scores)``
    * - :func:`ex.fractal.capacity <hundun.exploration.fractal.capacity>`
      - Capacity dimension
+     - ``float``
    * - :func:`ex.fractal.information <hundun.exploration.fractal.information>`
      - Information dimension
+     - ``float``
    * - :func:`ex.fractal.correlation <hundun.exploration.fractal.correlation>`
      - Correlation dimension
+     - ``float``
 
 Input precision and shape
 -------------------------

@@ -5,6 +5,8 @@ from scipy.signal import hilbert
 
 from ._validation import as_samples
 
+__all__ = ['phase', 'phase_locking_value', 'synchronization_error']
+
 
 def _aligned(x, y, *, dtype):
     x = as_samples(x, dtype=dtype)

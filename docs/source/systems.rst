@@ -11,6 +11,7 @@ Dynamical Systems
    .. rubric:: Initialization
 
    .. automethod:: parameter
+   .. automethod:: make_initial
    .. automethod:: make_inital
    .. automethod:: on_attractor
    .. automethod:: settle_on_attractor

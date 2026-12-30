@@ -72,3 +72,24 @@ class TestExplorationAPI(unittest.TestCase):
         self.assertIs(afn.ratios, ratios)
         self.assertEqual(plt.get_fignums(), before)
         self.assertEqual(show.call_count, 2)
+
+    def test_result_types_are_importable_and_unpackable(self):
+        x = np.arange(24)
+        scans = ex.dimension
+        results = [
+            (scans.fnn(x, T=1, D_max=2), scans.FNNResult,
+             ('dimension', 'percentages')),
+            (scans.afn(x, T=1, D_max=2), scans.AFNResult,
+             ('dimensions', 'ratios')),
+            (scans.wayland(x, T=1, D_max=2, M=4), scans.WaylandResult,
+             ('dimension', 'scores')),
+            (ex.scaling_fit(x, x), ex.ScalingFit,
+             ('slopes', 'intercepts', 'correlations', 'intervals')),
+        ]
+        for result, cls, fields in results:
+            with self.subTest(cls=cls):
+                self.assertIsInstance(result, cls)
+                self.assertIsInstance(result, tuple)
+                self.assertEqual(result._fields, fields)
+                for field, value in zip(fields, result):
+                    self.assertIs(getattr(result, field), value)

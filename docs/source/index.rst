@@ -44,7 +44,7 @@ Choose an analysis
 * :doc:`synchronization` compares phase locking with state agreement.
 * :doc:`exploration` reconstructs a trajectory from a scalar signal.
   Continue to :doc:`neighbors`, :doc:`dimensions` or :doc:`recurrence`.
-* :doc:`lyapunov` estimates growth rates using a model class.
+* :doc:`lyapunov` estimates growth rates using a configured model instance.
 * :doc:`drawing` shows how to compare orbits and save figures.
 
 .. toctree::

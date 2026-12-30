@@ -201,7 +201,7 @@ class DynamicalSystems(_ABC):
             Initial time. If omitted, reset time to zero after the transient.
             An explicit zero keeps the elapsed time.
         u0 : array_like, optional
-            Starting state. Defaults to a random draw from :meth:`make_inital`.
+            Starting state. Defaults to a random draw from :meth:`make_initial`.
         h : float, optional
             Step size for the transient and subsequent steps.
         T_0 : int, default=5000
@@ -301,7 +301,7 @@ class DynamicalSystems(_ABC):
         """
         return None
 
-    def make_inital(self):
+    def make_initial(self):
         """Draw a random initial state.
 
         Returns
@@ -309,6 +309,11 @@ class DynamicalSystems(_ABC):
         numpy.ndarray of shape (D,)
             Independent uniform samples from the interval [0, 1).
         """
+        # Dispatch through the original hook for existing model subclasses.
+        return self.make_inital()
+
+    def make_inital(self):
+        """Legacy spelling of :meth:`make_initial`."""
         return _np.random.rand(self.dim).astype(self.dtype, copy=False)
 
     def parameter(self):
@@ -360,7 +365,7 @@ class DynamicalSystems(_ABC):
             raise TypeError("Use record_trajectory without notsave or save")
 
         h = self._resolve_step(h)
-        self.u = self.make_inital() if u0 is None else u0
+        self.u = self.make_initial() if u0 is None else u0
         self.t = self._initial_time(t0)
 
         save = params.pop('save', True)
