@@ -23,7 +23,10 @@ class TestCoupledSystem(unittest.TestCase):
                                 adjacency=[[0, 0], [1, 0]])
         times, states = pair.solve_n_times(1)
         # y' = 1-y, y(0)=0. RK4 gives 1 - (1 - 1 + 1/2 - 1/6 + 1/24).
-        assert_array_equal(states, [[[1], [0.625]]])
+        # The weighted sum can round one float64 step below 0.625.
+        assert_array_equal(states[:, 0], [[1]])
+        assert_allclose(states[:, 1], [[0.625]], rtol=0,
+                        atol=np.spacing(0.625))
         assert_array_equal(times, [1])
         self.assertEqual(models[1].t, 0)
         assert_array_equal(models[1].u, [0])
