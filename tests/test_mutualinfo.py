@@ -33,7 +33,7 @@ class TestMutualInformation(unittest.TestCase):
         samples = np.column_stack(([0, 1, 0, 1, 1, 0], np.ones(6)))
         with patch("hundun.exploration.delay._Drawing") as drawing:
             self.assertEqual(delay.mi(samples, 3, plot=True), [2, None])
-        axes = drawing.return_value[0, 0]
+        axes = drawing.return_value.__enter__.return_value[0, 0]
         assert_array_equal(axes.plot.call_args.args[0], [1, 2, 3])
         axes.scatter.assert_called_once()
         self.assertEqual(axes.scatter.call_args.args[:2], (2, 0.0))

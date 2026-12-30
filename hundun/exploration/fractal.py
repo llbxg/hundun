@@ -112,7 +112,6 @@ def correlation(u_seq, depsilon=0.02, base=7, loop=250,
 
 
 def _plot(result, batch, path_save_plot, q):
-    color = {'b': 'tab:blue', 'o': 'tab:orange', 'g': 'tab:green'}
     label_vertical_list = [r'$\ln N(\epsilon)$', r'$H(\epsilon)$',
                            r'$- \ln C(\epsilon)$']
     label_eq_list = [
@@ -139,74 +138,67 @@ def _plot(result, batch, path_save_plot, q):
 
     s_batch = slice(idx, idx+batch)
 
-    d = _Drawing(3, 2, number=True, figsize=(3.14*1.7*2, 3.14*2),
-                 number_place=(0.96, 0.04), number_size=10)
+    with _Drawing(3, 2, number=True, number_place=(0.03, 1.02)) as d:
 
-    label_D = f'$D_{q}$'
+        label_D = f'$D_{q}$'
 
-    d[0, 0].scatter(x, log_Ns, s=3, color=color['b'])
-    d[0, 0].scatter(x[s_batch], log_Ns[s_batch], s=3, color=color['o'])
-    d[0, 0].plot(x_lr, y, color=color['o'], linewidth=0.5)
+        d[0, 0].scatter(x, log_Ns, s=3, color='C0')
+        d[0, 0].scatter(x[s_batch], log_Ns[s_batch], s=3, color='C1')
+        d[0, 0].plot(x_lr, y, color='C1', linewidth=0.5)
 
-    if q != 2:
-        d[1, 0].scatter(x, dimensions, s=3, color=color['b'],
-                        label=label_eq_list[q])
+        if q != 2:
+            d[1, 0].scatter(x, dimensions, s=3, color='C0',
+                            label=label_eq_list[q])
 
-    d[1, 0].scatter(x[:len(slopes)], slopes, s=3, color=color['g'],
-                    label='slope')
-    d[1, 0].axhline(a, color=color['o'], linewidth=0.5, linestyle='dashed')
+        d[1, 0].scatter(x[:len(slopes)], slopes, s=3, color='C2',
+                        label='slope')
+        d[1, 0].axhline(a, color='C1', linewidth=0.5, linestyle='dashed')
 
-    d[2, 0].scatter(x[:len(slopes)], correlations, s=3, color=color['b'])
-    d[2, 0].scatter(x[idx], correlations[idx], color=color['o'])
+        d[2, 0].scatter(x[:len(slopes)], correlations, s=3, color='C0')
+        d[2, 0].scatter(x[idx], correlations[idx], color='C1')
 
-    d[2, 0].axhline(1, color='black', linestyle='dashed', linewidth=0.5)
-    d[2, 0].axhline(min_correlation, color='black', linestyle='dashed',
-                    linewidth=0.5)
+        d[2, 0].axhline(1, color='black', linestyle='dashed', linewidth=0.5)
+        d[2, 0].axhline(min_correlation, color='black', linestyle='dashed',
+                        linewidth=0.5)
 
-    d[0, 0].set_ylabel(label_vertical_list[q])
-    d[1, 0].set_ylabel(label_D)
-    d[1, 0].legend(loc='lower left')
-    d[2, 0].set_ylim(min_correlation-(1-min_correlation)/10, 1.0001)
-    if q != 1:
-        d[2, 0].set_axis_label(r'\ln \frac{1}{\epsilon}', r'correlation')
-    else:
-        d[2, 0].set_axis_label(r'\log_2 \frac{1}{\epsilon}', r'correlation')
-    for i in range(3):
-        d[i, 0].set_xlim(min(x), max(x))
+        d[0, 0].set_ylabel(label_vertical_list[q])
+        d[1, 0].set_ylabel(label_D)
+        d[1, 0].legend(loc='best')
+        d[2, 0].set_ylim(min_correlation-(1-min_correlation)/10, 1.0001)
+        x_label = r'$\log_2(1/\epsilon)$' if q == 1 else r'$\ln(1/\epsilon)$'
+        d[2, 0].set(xlabel=x_label, ylabel='Correlation')
+        for i in range(3):
+            d[i, 0].set_xlim(min(x), max(x))
 
-    start = max(0, idx - batch)
-    stop = min(len(slopes), idx + 2 * batch)
-    s = slice(start, stop)
-    s2 = slice(start, stop + batch - 1)
+        start = max(0, idx - batch)
+        stop = min(len(slopes), idx + 2 * batch)
+        s = slice(start, stop)
+        s2 = slice(start, stop + batch - 1)
 
-    x_lr = [x[s2][0], x[s2][-1]]
+        x_lr = [x[s2][0], x[s2][-1]]
 
-    d[0, 1].scatter(x[s2], log_Ns[s2])
-    d[0, 1].scatter(x[s_batch], log_Ns[s_batch])
-    d[0, 1].plot(x_lr, poly(x_lr), color=color['o'])
+        d[0, 1].scatter(x[s2], log_Ns[s2])
+        d[0, 1].scatter(x[s_batch], log_Ns[s_batch])
+        d[0, 1].plot(x_lr, poly(x_lr), color='C1')
 
-    if q != 2:
-        d[1, 1].scatter(x[s2], dimensions[s2], color=color['b'])
-    d[1, 1].scatter(x[s], slopes[s], color='tab:green')
-    d[1, 1].axhline(a, color=color['o'], linestyle='dashed')
+        if q != 2:
+            d[1, 1].scatter(x[s2], dimensions[s2], color='C0')
+        d[1, 1].scatter(x[s], slopes[s], color='C2')
+        d[1, 1].axhline(a, color='C1', linestyle='dashed')
 
-    d[2, 1].scatter(x[s], correlations[s])
-    d[2, 1].scatter(x[idx], correlations[idx])
-    d[2, 1].axhline(1, color='black', linestyle='dashed')
-    d[2, 1].axhline(min_correlation, color='black', linestyle='dashed')
+        d[2, 1].scatter(x[s], correlations[s])
+        d[2, 1].scatter(x[idx], correlations[idx])
+        d[2, 1].axhline(1, color='black', linestyle='dashed')
+        d[2, 1].axhline(min_correlation, color='black', linestyle='dashed')
 
-    d[0, 1].set_ylabel(label_vertical_list[q])
-    d[1, 1].set_ylabel(label_D)
-    if q != 1:
-        d[2, 1].set_axis_label(r'\ln \frac{1}{\epsilon}', r'correlation')
-    else:
-        d[2, 1].set_axis_label(r'\log_2 \frac{1}{\epsilon}', r'correlation')
-    d[2, 1].set_ylim(min_correlation-(1-min_correlation), 1.0001)
-    for i in range(3):
-        d[i, 1].set_xlim(min(x_lr), max(x_lr))
+        d[0, 1].set_ylabel(label_vertical_list[q])
+        d[1, 1].set_ylabel(label_D)
+        d[2, 1].set(xlabel=x_label, ylabel='Correlation')
+        d[2, 1].set_ylim(min_correlation-(1-min_correlation), 1.0001)
+        for i in range(3):
+            d[i, 1].set_xlim(min(x_lr), max(x_lr))
 
-    if path_save_plot is not None:
-        d.save(path_save_plot)
+        if path_save_plot is not None:
+            d.save(path_save_plot)
 
-    d.show()
-    d.close()
+        d.show()

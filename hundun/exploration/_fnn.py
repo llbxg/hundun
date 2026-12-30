@@ -33,21 +33,20 @@ def fnn(u_seq, T, D_max=10,
     dimension = _first_match(percentages < threshold_percent, offset=1)
 
     if plot:
-        d = _Drawing()
-        d[0, 0].plot(dranges, percentages,
-                     marker='.', markersize=5, color='tab:blue', zorder=5)
-        d[0, 0].axhline(threshold_percent,
-                        color='black', linestyle='dashed', linewidth=0.5,
-                        zorder=0)
-        if dimension is not None:
-            d[0, 0].scatter(dimension, percentages[dimension-1],
-                            s=70, color='red', zorder=10)
+        with _Drawing() as d:
+            d[0, 0].plot(dranges, percentages,
+                         marker='.', zorder=5)
+            d[0, 0].axhline(threshold_percent, color='0.35',
+                            linestyle='dashed', linewidth=0.5,
+                            zorder=0)
+            if dimension is not None:
+                d[0, 0].scatter(dimension, percentages[dimension-1],
+                                s=22, color='C1', zorder=10)
 
-        d[0, 0].set_axis_label('Embedding~Dimension',
-                               r'False~NN~Percentage~[\%]')
-        if path_save_plot is not None:
-            d.save(path_save_plot)
-        d.show()
-        d.close()
+            d[0, 0].set_axis_label('Embedding dimension',
+                                   'False neighbors (%)', tex=False)
+            if path_save_plot is not None:
+                d.save(path_save_plot)
+            d.show()
 
     return FNNResult(dimension, percentages)

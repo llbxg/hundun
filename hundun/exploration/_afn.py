@@ -40,26 +40,21 @@ def afn(u_seq, T, D_max=10,
         dimension_list.append(_first_match(E > threshold, offset=1))
 
     if plot:
-        d = _Drawing()
-        for E, threshold, label, dim in zip(E_list,
-                                            [threshold_E1, threshold_E2],
-                                            ['E1', 'E2'],
-                                            dimension_list):
-            if dim is not None:
-                d[0, 0].scatter(dim, E[dim-1],
-                                s=70, color='red', zorder=10)
-
-            d[0, 0].plot(dranges, E, label=label,
-                         marker='.', markersize=5, zorder=5)
-
-            d[0, 0].axhline(threshold,
-                            color='black', linestyle='dashed', linewidth=0.5,
-                            zorder=0)
-        d[0, 0].legend()
-        d[0, 0].set_axis_label('Embedding~Dimension', r'E1~&~E2')
-        if path_save_plot is not None:
-            d.save(path_save_plot)
-        d.show()
-        d.close()
+        with _Drawing() as d:
+            axis = d[0, 0]
+            thresholds = [threshold_E1, threshold_E2]
+            for i, (E, dim) in enumerate(zip(E_list, dimension_list)):
+                line, = axis.plot(dranges, E, label=f'$E_{i+1}$',
+                                  marker=['.', 's'][i], zorder=5)
+                if dim is not None:
+                    axis.scatter(dim, E[dim-1], s=42, facecolors='none',
+                                 edgecolors=line.get_color(), zorder=10)
+                axis.axhline(thresholds[i], color=line.get_color(),
+                             linestyle='dashed', linewidth=0.6, zorder=0)
+            axis.legend()
+            axis.set(xlabel='Embedding dimension', ylabel=r'$E_1, E_2$')
+            if path_save_plot is not None:
+                d.save(path_save_plot)
+            d.show()
 
     return AFNResult(dimension_list, E_list)

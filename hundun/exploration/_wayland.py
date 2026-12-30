@@ -118,19 +118,19 @@ def wayland(u_seq, T, D_max=10,
         dimension = int(valid[scores[valid].argmin()]) + 1
 
     if plot:
-        d = _Drawing()
-        axis = d[0, 0]
-        axis.plot(range(1, D_max + 1), scores, marker='.', markersize=5,
-                  color='tab:blue', zorder=5)
-        if dimension is not None:
-            axis.scatter(dimension, scores[dimension - 1],
-                         s=70, color='red', zorder=10)
-            if scores[dimension - 1] > 0:
-                axis.set_yscale('log')
-        axis.set_axis_label('Dimension', r'\mathrm{Mean~median}~E_{trans}')
-        if path_save_plot is not None:
-            d.save(path_save_plot)
-        d.show()
-        d.close()
+        with _Drawing() as d:
+            axis = d[0, 0]
+            axis.plot(range(1, D_max + 1), scores, marker='.',
+                      zorder=5)
+            if dimension is not None:
+                axis.scatter(dimension, scores[dimension - 1],
+                             s=22, color='C1', zorder=10)
+                if scores[dimension - 1] > 0:
+                    axis.set_yscale('log')
+            axis.set(xlabel='Embedding dimension',
+                     ylabel=r'Mean median $E_{\mathrm{trans}}$')
+            if path_save_plot is not None:
+                d.save(path_save_plot)
+            d.show()
 
     return WaylandResult(dimension, scores)

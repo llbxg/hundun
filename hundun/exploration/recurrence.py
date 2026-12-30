@@ -1,6 +1,5 @@
 """Recurrence matrices, pixel values and visualization."""
 
-import matplotlib.pyplot as plt
 import numpy as np
 from scipy.spatial.distance import pdist, squareform
 
@@ -74,21 +73,20 @@ def image(X, radius=None, *, theta=None, rule=None, dtype=np.float64,
 
 
 def _display(pixels, cmap, colorbar, path_save_plot):
-    drawing = Drawing()
-    try:
-        im = drawing[0, 0].imshow(pixels, origin='lower', cmap=cmap)
+    with Drawing() as drawing:
+        axis = drawing[0, 0]
+        im = axis.imshow(pixels, origin='lower', cmap=cmap)
+        axis.set(xlabel='Sample $j$', ylabel='Sample $i$')
         if colorbar:
             drawing.fig.colorbar(im)
         if path_save_plot is not None:
             drawing.save(path_save_plot)
         drawing.show()
-    finally:
-        plt.close(drawing.fig)
     return pixels
 
 
 def show(X, radius=None, *, theta=None, rule=None, dtype=np.float64,
-         cmap="gray", colorbar=False, path_save_plot=None, **rule_kwargs):
+         cmap=None, colorbar=False, path_save_plot=None, **rule_kwargs):
     """Display and return the image, optionally saving it before display.
 
     Choose a Matplotlib color map with cmap and add a scale with

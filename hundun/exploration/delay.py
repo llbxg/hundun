@@ -2,7 +2,6 @@
 
 from itertools import cycle as _cycle
 
-import matplotlib as _mpl
 import numpy as _np
 
 from ._autocorrelation import acf as _acf, bartlett as _bartlett
@@ -22,27 +21,29 @@ def acf(u_seq, tau_max, alpha=0.95,
     idx_list = [_first_match(column, offset=1) for column in crossings.T]
 
     if plot:
-        color = _cycle(_mpl.rcParams['axes.prop_cycle'])
-        d = _Drawing()
-        for i, idx in enumerate(idx_list):
-            c = next(color)['color']
-            d[0, 0].plot(thresholds[:, i],
-                         label=f'Bartlett threshold - {i}', color=c,
-                         linestyle='dashed')
-            d[0, 0].stem(rho_seq[:, i], label=f'acf - {i}',
-                         markerfmt='.', linefmt=c)
-            if idx is not None:
-                d[0, 0].scatter(idx, rho_seq[idx, i],
-                                zorder=10, marker='o', color='red', s=20)
+        with _Drawing() as d:
+            color = _cycle(d.colors)
+            for i, idx in enumerate(idx_list):
+                c = next(color)
+                d[0, 0].plot(thresholds[:, i],
+                             label=f'Bartlett ({i + 1})', color=c,
+                             linestyle='dashed')
+                markers, stems, _ = d[0, 0].stem(
+                    rho_seq[:, i], label=f'ACF ({i + 1})',
+                    markerfmt='.', basefmt='k-')
+                markers.set_color(c)
+                stems.set_color(c)
+                if idx is not None:
+                    d[0, 0].scatter(idx, rho_seq[idx, i],
+                                    zorder=10, marker='o', color='C1', s=20)
 
-        d[0, 0].legend()
-        d[0, 0].set_axis_label('Time~lag', 'Correlation~coefficient')
-        if tau_max > 1:
-            d[0, 0].set_xlim(0, tau_max-1)
-        if path_save_plot is not None:
-            d.save(path_save_plot)
-        d.show()
-        d.close()
+            d[0, 0].legend()
+            d[0, 0].set(xlabel='Lag (samples)', ylabel='Autocorrelation')
+            if tau_max > 1:
+                d[0, 0].set_xlim(0, tau_max-1)
+            if path_save_plot is not None:
+                d.save(path_save_plot)
+            d.show()
 
     return idx_list
 
@@ -66,23 +67,23 @@ def mi(u_seq, tau_max, plot=False, path_save_plot=None,
     lags = [_first_minimum(column, offset=1) for column in mi_seq.T]
 
     if plot:
-        d = _Drawing()
-        axis = d[0, 0]
-        steps = _np.arange(1, len(mi_seq) + 1)
-        for i, lag in enumerate(lags):
-            axis.plot(steps, mi_seq[:, i], label=f'{i}',
-                      marker='.', markersize=5, zorder=5)
-            if lag is not None:
-                axis.scatter(lag, mi_seq[lag - 1, i], s=70, color='red',
-                             zorder=10)
+        with _Drawing() as d:
+            axis = d[0, 0]
+            steps = _np.arange(1, len(mi_seq) + 1)
+            for i, lag in enumerate(lags):
+                axis.plot(steps, mi_seq[:, i], label=f'Signal {i + 1}',
+                          marker='.', zorder=5)
+                if lag is not None:
+                    axis.scatter(lag, mi_seq[lag - 1, i], s=22, color='C1',
+                                 zorder=10)
 
-        axis.set_axis_label('Time~lag', 'Mutual~Information~[bit]')
-        if len(steps) > 1:
-            axis.set_xlim(1, len(steps))
-        axis.legend()
-        if path_save_plot is not None:
-            d.save(path_save_plot)
-        d.show()
-        d.close()
+            axis.set(xlabel='Lag (samples)',
+                     ylabel='Mutual information (bits)')
+            if len(steps) > 1:
+                axis.set_xlim(1, len(steps))
+            axis.legend()
+            if path_save_plot is not None:
+                d.save(path_save_plot)
+            d.show()
 
     return lags

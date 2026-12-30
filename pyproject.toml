@@ -35,3 +35,6 @@ dev = [
 
 [tool.setuptools.dynamic]
 version = {attr = "hundun.__version__"}
+
+[tool.setuptools.package-data]
+"hundun.utils" = ["*.mplstyle"]

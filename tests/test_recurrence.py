@@ -9,7 +9,6 @@ import numpy as np
 import hundun as hd
 from hundun import exploration as ex
 from hundun.exploration import recurrence
-from hundun.utils._draw import config_drawing
 
 
 class TestRecurrence(unittest.TestCase):
@@ -104,8 +103,6 @@ class TestGroupedRecurrence(unittest.TestCase):
         np.testing.assert_array_equal(recurrence.simple_threshold(ds),
                                       [0, 0, 255])
 
-    @patch.dict(config_drawing, {"font.family": ["DejaVu Sans"]})
-    @plt.rc_context()
     def test_plot_options_save_and_close(self):
         before = plt.get_fignums()
 
