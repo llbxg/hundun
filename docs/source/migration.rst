@@ -33,6 +33,28 @@ build and test commands.
    Installed package version. When installing from source, also record
    the Git commit to make numerical experiments reproducible.
 
+Reading the former wiki
+-----------------------
+
+The worked examples in :doc:`gallery` replace the figures from wiki
+revision ``9313e88``. The following details matter when comparing runs.
+
+* For the wiki's mutual information example, import ``mutual_info``
+  from ``hundun.exploration``. For the Wayland example, call
+  ``ex.dimension.wayland``. The old import lines pointed to Bartlett
+  and AFN respectively.
+* In the correlation integral, the wiki's sum over all indices would
+  include self-pairs. For positive radii they contribute :math:`1/N`.
+  The :doc:`implemented integral <dimensions>` excludes them and
+  uses :math:`d<r`. The :doc:`recurrence matrix <recurrence>` includes
+  the diagonal and uses :math:`d\le r`.
+* In the Hénon parameter scan, store each estimate in
+  ``spectrum[b_index, a_index, :]``. The earlier example iterated
+  over parameter pairs and reshaped the flat sequence in a different
+  order. Recompute the grid before identifying a point by its axes.
+* The :doc:`gallery` uses the original once-per-step signal convention.
+  For stage-by-stage coupling, use :doc:`synchronization`.
+
 Updating older examples
 -----------------------
 
@@ -98,6 +120,9 @@ before passing the rule to ``image`` or ``show``.
      - The output defaults to float64. Use ``dtype=np.float32`` for
        single precision. Use ``delays=[0, 1, 4]`` in place of ``T, D``
        for unevenly spaced coordinates. See :doc:`exploration`.
+   * - ``acf``
+     - Lag zero is the first row. Each lag now includes the final
+       available pair and divides by the number of pairs.
    * - ``bartlett`` and ``est_lag_w_acf``
      - Pass ``n_samples=len(x)`` to ``bartlett`` for a truncated ACF.
        The estimator supplies it automatically. Each threshold uses
@@ -131,7 +156,8 @@ before passing the rule to ``image`` or ``show``.
        For arbitrary curves, use ``scipy.signal.argrelmin`` or
        ``np.flatnonzero(values < thresholds)`` on each column. Check for
        empty results before selecting the first index.
-   * - Removed ``calc_correlation_dimention_w_gp``
+   * - Removed ``calc_correlation_dimention_w_gp`` (listed as
+       ``calc_correlation_dimension_w_gp`` in the wiki)
      - :func:`~hundun.exploration.fractal.correlation` returns a
        scalar and uses different scaling and window selection. See
        :ref:`gp-migration` for access to intermediate values.
