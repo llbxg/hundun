@@ -1,6 +1,10 @@
 import unittest
 from itertools import combinations
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 from hundun import exploration as ex
@@ -62,8 +66,39 @@ class TestDimensions(unittest.TestCase):
 
     def test_invalid_scan(self):
         for options in (dict(batch_ave=1), dict(batch_ave=252),
-                        dict(depsilon=0), dict(base=np.inf)):
+                        dict(depsilon=0), dict(base=np.inf),
+                        dict(base=1000), dict(base=-1000)):
             with self.assertRaises(ValueError):
                 ex.fractal.capacity([0, 1], plot=False, **options)
         with self.assertRaises(ValueError):
             ex.fractal.capacity([1, 1], plot=False)
+
+    def test_plots_preserve_estimates_and_show_selected_window(self):
+        points = np.linspace(0, 1, 128)
+        options = dict(base=3, depsilon=0.2, loop=10, batch_ave=4,
+                       min_correlation=0.9)
+        before = plt.get_fignums()
+        scans = (ex.fractal.capacity, ex.fractal.information,
+                 ex.fractal.correlation)
+        with TemporaryDirectory() as folder:
+            for q, scan in enumerate(scans):
+                with self.subTest(scan=scan.__name__):
+                    expected = scan(points, **options)
+                    path = Path(folder) / f"{scan.__name__}.png"
+                    with patch("hundun.utils.Drawing.show",
+                               autospec=True) as show:
+                        actual = scan(points, plot=True, path_save_plot=path,
+                                      **options)
+                    self.assertAlmostEqual(actual, expected)
+                    show.assert_called_once()
+                    drawing = show.call_args.args[0]
+                    self.assertEqual(drawing.ax.shape, (3, 2))
+                    for column in range(2):
+                        selected = drawing[0, column].collections[1]
+                        self.assertEqual(len(selected.get_offsets()), 4)
+                        axis = drawing[1, column]
+                        self.assertEqual(axis.get_ylabel(), f"$D_{q}$")
+                        np.testing.assert_allclose(axis.lines[0].get_ydata(),
+                                                   expected)
+                    self.assertGreater(np.ptp(plt.imread(path)), 0)
+                    self.assertEqual(plt.get_fignums(), before)

@@ -1,7 +1,7 @@
 # hundun
 
 [![CI](https://github.com/llbxg/hundun/actions/workflows/ci.yaml/badge.svg)](https://github.com/llbxg/hundun/actions/workflows/ci.yaml)
-[![Line coverage](https://img.shields.io/badge/coverage-88.3%25-00816D)](#coverage)
+[![Line coverage](https://img.shields.io/badge/coverage-95.0%25-00816D)](#coverage)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB)](pyproject.toml)
 [![PyPI version](https://img.shields.io/pypi/v/hundun)](https://pypi.org/project/hundun/)
 [![License MIT](https://img.shields.io/badge/license-MIT-00816D)](LICENSE.txt)
