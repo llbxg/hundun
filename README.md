@@ -38,7 +38,8 @@ assert E.shape == (2976, 3)
 
 [Build the Sphinx documentation](docs/README.md) to explore the equations,
 numerical methods and worked examples. The [migration guide](docs/source/migration.rst)
-covers imports and trajectory handling in older examples.
+covers imports and trajectory handling in older examples. See the
+[changelog](CHANGELOG.md) for changes since 0.1.39.
 
 ## Development
 
