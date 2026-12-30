@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 — 2026-12-30
 
 This release changes public APIs and numerical results compared with 0.1.39.
 See the [migration guide](docs/source/migration.rst) for replacement calls,
