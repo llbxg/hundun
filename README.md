@@ -33,6 +33,22 @@ assert E.shape == (2976, 3)
 numerical methods and worked examples. The [migration guide](docs/source/migration.rst)
 covers imports and trajectory handling in older examples.
 
+## Development
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+run these commands from the repository root. The project pins Python
+3.12 for local development. The lockfile records the resolved dependencies.
+
+```sh
+uv sync --locked
+uv run --locked python -m unittest discover -s tests
+uv run --locked flake8 hundun
+uv build
+```
+
+For documentation builds, add the `docs` group as described in the
+[documentation guide](docs/README.md).
+
 ## Gallery
 
 See the [worked examples](docs/source/examples) for executable scripts.

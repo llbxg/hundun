@@ -1,16 +1,15 @@
 # Build and verify the documentation
 
-Run from the repository root. The commands below use Python 3.12 and
-a POSIX shell. Reuse an existing virtual environment if available.
+Run from the repository root with [uv](https://docs.astral.sh/uv/)
+and a POSIX shell. The first command creates or updates `.venv` with
+the default development tools and the documentation dependencies.
 
 ```sh
-python3 -m venv venv
-. venv/bin/activate
-python -m pip install -e '.[docs]'
+uv sync --locked --group docs
 export MPLBACKEND=Agg
-python -m sphinx -n -W -E -b html docs/source docs/build/html
-python -m sphinx -n -W -E -b doctest docs/source docs/build/doctest
-python -m http.server 8000 --bind 127.0.0.1 --directory docs/build/html
+uv run --locked --group docs python -m sphinx -n -W -E -b html docs/source docs/build/html
+uv run --locked --group docs python -m sphinx -n -W -E -b doctest docs/source docs/build/doctest
+uv run --locked --group docs python -m http.server 8000 --bind 127.0.0.1 --directory docs/build/html
 ```
 
 Open [the local site](http://localhost:8000/). The server runs until
@@ -26,7 +25,7 @@ need a separate run. Use fixed initial states for reproducible examples.
 
 ## Refresh the fixed gallery
 
-Run `python docs/render_gallery.py` in the same environment. The renderer
+Run `uv run --locked --group docs python docs/render_gallery.py` in the same environment. The renderer
 runs the worked examples headlessly, including the 12,100-point Hénon
 scan and the 50 fps Lorenz animation. Allow several minutes for the run.
 Review the 22 PNGs and one GIF under `docs/build/gallery/`. To publish

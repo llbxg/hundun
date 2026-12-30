@@ -14,18 +14,21 @@ Use Python 3.12 or later. In an active virtual environment, install the
 Install from source
 -------------------
 
-From the repository root, activate a virtual environment and install
-the project in editable mode. For example, with a POSIX shell:
+For development, install `uv <https://docs.astral.sh/uv/>`_ and run
+the following commands from the repository root. The project uses
+Python 3.12 by default and installs into ``.venv``.
 
 .. code-block:: bash
 
-   python3 -m venv venv
-   . venv/bin/activate
-   python -m pip install -e .
+   uv sync --locked
+   uv run --locked python -m unittest discover -s tests
 
-To build the reference locally, install the documentation dependencies
-with ``python -m pip install -e '.[docs]'``. See ``docs/README.md`` for
-build and test commands.
+The former ``dev`` and ``docs`` extras are now dependency groups.
+The default sync includes ``dev``. Run ``uv sync --locked --group docs``
+to add Sphinx. See ``docs/README.md`` for build and test commands.
+
+To install the library alone from a checkout, run
+``python -m pip install .`` in an active virtual environment.
 
 .. py:data:: hundun.__version__
    :type: str
