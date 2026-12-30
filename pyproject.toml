@@ -1,15 +1,15 @@
 [build-system]
-requires = ["setuptools>=45"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "hundun"
 description = "hundun is a python library for the exploration of chaos."
 readme = "README.md"
-license = {file = "LICENSE.txt"}
+license = "MIT"
+license-files = ["LICENSE.txt"]
 authors = [{name = "kosh", email = "llllbxg@gmail.com"}]
-urls = {repository = "http://github.com/llbxg/hundun"}
-requires-python = ">=3.8"
+requires-python = ">=3.12"
 dependencies = [
     "scipy",
     "matplotlib",
@@ -20,14 +20,39 @@ classifiers = [
    'Topic :: Scientific/Engineering :: Physics'
 ]
 
-[project.optional-dependencies]
+[project.urls]
+Repository = "https://github.com/llbxg/hundun"
+Documentation = "https://llbxg.github.io/hundun/"
+Changelog = "https://github.com/llbxg/hundun/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+docs = [
+    "sphinx>=7",
+    "pydata-sphinx-theme>=0.15",
+]
 dev = [
+    "coverage>=7.18.1",
     "flake8",
-    "setuptools_scm",
-    "wheel",
-    "build",
-    "twine"
+    "twine",
 ]
 
 [tool.setuptools.dynamic]
 version = {attr = "hundun.__version__"}
+
+[tool.setuptools.package-data]
+"hundun.utils" = ["*.mplstyle"]
+
+[tool.coverage.run]
+source = ["hundun"]
+data_file = "build/.coverage"
+
+[tool.coverage.report]
+precision = 1
+show_missing = true
+
+[tool.coverage.html]
+directory = "build/coverage"
+
+[tool.uv]
+# Rebuild the editable package when its dynamic version changes.
+cache-keys = [{ file = "pyproject.toml" }, { file = "hundun/__init__.py" }]

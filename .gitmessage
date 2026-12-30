@@ -1,0 +1,10 @@
+
+# Start with one emoji and an imperative summary in English.
+# Example: ✅ Check sample timing in one-way coupling
+#
+# ✨ Feature     🐛 Fix          ♻️ Refactor      ⚡ Performance
+# ✅ Tests       📝 Docs         👷 CI/CD         🔧 Configuration
+# 💥 Breaking change            🔖 Release
+#
+# Leave a blank line before the optional body. Explain numerical
+# changes and migration steps when they affect existing users.

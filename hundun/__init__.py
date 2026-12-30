@@ -1,15 +1,21 @@
 """
 % Using any of these subpackages requires an explicit import.
-equations
+models.maps
+models.odes
 utils
 """
 from .systems import *  # noqa:
-from .exploration import *  # noqa:
-from .exploration._utils import embedding
-from .lyapunov import calc_les, calc_lyapunov_dimension
+from .systems import CoupledSystem, DiffusiveCoupling
+from .synchronization import phase, phase_locking_value, synchronization_error
+from .exploration import (box_counts, count_pairs, embedding, knn, lagged_pair,
+                          recurrence_matrix, scaling_fit)
+from . import lyapunov
 from .utils._draw import Drawing
 
-__version__ = "0.1.39"
+__version__ = "0.2.0"
 
-__all__ = ['__version__', 'embedding', 'calc_les', 'calc_lyapunov_dimension',
-           'Drawing']
+__all__ = ['__version__', 'embedding', 'knn', 'lagged_pair',
+           'recurrence_matrix', 'count_pairs', 'box_counts', 'lyapunov',
+           'scaling_fit',
+           'Drawing', 'CoupledSystem', 'DiffusiveCoupling', 'phase',
+           'phase_locking_value', 'synchronization_error']

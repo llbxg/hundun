@@ -1,0 +1,49 @@
+# Single-column figure dimensions in inches. Use a two-column width for panels.
+figure.figsize: 3.5, 2.6
+figure.dpi: 150
+figure.facecolor: white
+figure.constrained_layout.use: True
+figure.constrained_layout.w_pad: 0.055
+figure.constrained_layout.h_pad: 0.055
+savefig.dpi: 300
+savefig.facecolor: white
+pdf.fonttype: 42
+ps.fonttype: 42
+svg.fonttype: none
+
+# Matplotlib ships the typefaces used here. No TeX installation is required.
+font.family: serif
+font.serif: STIXGeneral, DejaVu Serif
+font.size: 9
+mathtext.fontset: stix
+text.usetex: False
+axes.titlesize: 10
+axes.labelsize: 10
+axes.labelpad: 4
+axes.linewidth: 0.65
+axes.facecolor: white
+axes.grid: False
+axes.axisbelow: True
+axes.prop_cycle: cycler('color', ['176990', 'C55319', '00816D', '78599E', 'B33865', '806124'])
+lines.linewidth: 1.0
+lines.markersize: 4
+scatter.marker: o
+patch.linewidth: 0.6
+grid.linewidth: 0.4
+grid.alpha: 0.35
+image.cmap: gray
+image.interpolation: nearest
+
+xtick.direction: in
+ytick.direction: in
+xtick.top: True
+ytick.right: True
+xtick.major.width: 0.6
+ytick.major.width: 0.6
+xtick.major.size: 3
+ytick.major.size: 3
+xtick.labelsize: 8
+ytick.labelsize: 8
+legend.fontsize: 8
+legend.frameon: False
+legend.handlelength: 2
